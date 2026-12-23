@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trend Tracker</title>
+<style>
+:root{--bg:#e9edf0;--card:#fbfcfd;--ink:#17212b;--dim:#566572;--line:#cbd4db;--hot:#cf3f1d;--up:#13734a;--bar:#b4c0c9;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#121a21;--card:#1a242d;--ink:#e6edf2;--dim:#9aabb8;--line:#2f3d49;--hot:#ff7a55;--up:#57c990;--bar:#435563}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+h1,h2,.ages button{font-family:Bahnschrift,"Segoe UI",sans-serif}
+header,main,footer{max-width:1840px;margin:auto;padding:0 24px}
+header{padding-top:22px}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+h1{font-size:26px;margin:0 auto 0 0}
+input,select,.btn{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 11px}
+.btn{cursor:pointer}.btn:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.ages{display:grid;grid-template-columns:repeat(5,1fr);margin:18px 0 8px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.ages button{border:0;border-left:1px solid var(--line);background:none;color:inherit;font-size:19px;padding:12px 4px;cursor:pointer}
+.ages button:first-child{border-left:0}
+.ages button:focus-visible{outline-offset:-3px}
+.ages [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pick{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0 8px}.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}.seg button{font:inherit;color:inherit;background:none;border:0;border-left:1px solid var(--line);padding:7px 14px;cursor:pointer}.seg button:first-child{border-left:0}.seg button:focus-visible{outline-offset:-3px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}.pick label{display:flex;gap:7px;align-items:center;cursor:pointer}.why{font-size:14px;margin-top:3px;color:var(--up)}.why a{color:inherit}
+.hint{color:var(--dim);margin:0 0 18px;max-width:80ch}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;align-items:start}
+.head{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+h2{font-size:19px;margin:0 auto 0 0}
+.meta,.sub{color:var(--dim);font-size:13px}
+.warn{color:var(--hot);font-size:13px;margin:8px 0 0}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;padding:13px 0;border-bottom:1px solid var(--line)}
+li img{width:52px;height:52px;border-radius:7px;object-fit:cover;background:var(--line)}
+li .body{grid-column:2}li.noimg .body{grid-column:1/3}
+.title{font-weight:600;color:inherit;text-decoration:none;overflow-wrap:anywhere}
+.title:hover{text-decoration:underline}
+.sum{margin:4px 0 0;font-size:14px}
+.links{font-size:13px;margin-top:4px;display:flex;flex-wrap:wrap;gap:2px 14px}.links a{color:var(--dim)}
+.side{grid-column:3;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.m{font-size:13px;font-weight:600;color:var(--dim)}.m.rising,.m.new{color:var(--up)}.m.fading{color:var(--hot)}
+.fit{display:flex;align-items:flex-end;gap:3px;height:24px}
+.fit i{width:9px;background:var(--bar);border-radius:1px}.fit i.on{background:var(--ink)}
+svg{display:block}polyline{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.empty{padding:20px 0;color:var(--dim)}
+.more{margin:14px 0}
+footer{color:var(--dim);font-size:13px;padding-top:26px;padding-bottom:34px}
+@media(max-width:520px){header,main,footer{padding-left:14px;padding-right:14px}.ages button{font-size:15px}#q{flex:1 1 100%}}
+</style>
+<header>
+  <div class="top">
+    <h1>Trend Tracker</h1>
+    <input id="q" type="search" placeholder="Search trends" aria-label="Search trends">
+    <select id="mom" aria-label="Trend direction"><option value="">Any direction</option><option value="rising">Rising or new</option><option value="peaking">Near peak</option><option value="steady">Steady</option><option value="fading">Fading</option></select>
+    <select id="days" aria-label="TikTok time range"><option value="7">TikTok: 7 days</option><option value="30">TikTok: 30 days</option></select>
+    <button class="btn" id="refresh">Refresh</button>
+  </div>
+  <div class="ages" id="ages" role="group" aria-label="Age group"></div>
+  <div class="pick"><span>Games</span><div class="seg" id="kind" role="group" aria-label="Which games"></div><label><input type="checkbox" id="small" checked> Hide games with 100K+ players</label></div>
+  <p class="hint" id="hint"></p>
+</header>
+<main id="main"></main>
+<footer>Age groups are estimates from each trend's source, category and wording. None of these sites publishes audience ages. The four small bars show the estimate for under 13, 13–17, 18–24 and 25+; hover over them for the reasons.</footer>
+<script>
+const AGES=[["all","All ages"],["u13","Under 13"],["teen","13–17"],["young","18–24"],["adult","25+"]];
+const SOURCES=[["tiktok","TikTok hashtags"],["roblox","Roblox Charts"],["steam","Steam"],["kym","Know Your Meme"]];
+const LABEL={rising:"Rising",peaking:"Near peak",steady:"Steady",fading:"Fading",new:"New"};
+const KINDS=[["new","New, last 6 months"],["revamp","Revamped or back"],["all","All"]],GAMES=["roblox","steam"],HUGE=100000;
+const PAGE=25,CUT=60;
+const LOCAL=["localhost","127.0.0.1"].includes(location.hostname);
+const $=id=>document.getElementById(id);
+let data={},kind="new",age="all",shown={},busy=0;
+const num=n=>Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(n);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function link(text,url,cls){const a=el("a",cls,text);if(/^https:\/\//.test(url||""))a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a}
+function ago(t){const m=Math.round((Date.now()/1000-t)/60);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" hr ago":Math.round(m/1440)+(Math.round(m/1440)===1?" day ago":" days ago")}
+function spark(c){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("width",76);s.setAttribute("height",24);s.setAttribute("aria-hidden","true");const p=document.createElementNS(s.namespaceURI,"polyline");p.setAttribute("points",c.map((v,i)=>`${2+i*72/(c.length-1)},${22-v*.2}`).join(" "));s.append(p);return s}
+function fit(x){const f=el("span","fit");f.title="Estimated from: "+x.why.join(", ");f.setAttribute("role","img");f.setAttribute("aria-label",AGES.slice(1).map(([k,n])=>`${n}: ${x.fit[k]} out of 100`).join(", "));for(const [k] of AGES.slice(1)){const b=el("i",age===k?"on":"");b.style.height=Math.max(2,x.fit[k]*.24)+"px";f.append(b)}return f}
+function row(src,x){
+  const li=el("li",x.image?"":"noimg");
+  if(x.image&&/^https:\/\//.test(x.image)){const i=el("img");i.alt="";i.loading="lazy";i.referrerPolicy="no-referrer";i.onerror=()=>{i.remove();li.className="noimg"};i.src=x.image;li.append(i)}
+  const b=el("div","body");b.append(link(x.title,x.url,"title"));
+  let sub=[x.category];
+  if(src==="tiktok")sub.push(num(x.views)+" views",num(x.posts)+" posts");
+  if(src==="roblox")sub=[num(x.players)+" playing",x.category,x.likes!=null&&x.likes+"% liked",x.maturity&&x.maturity+" maturity"];
+  if(src==="steam")sub=[num(x.players)+(x.rank?" peak players":" playing"),x.likes!=null&&x.likes+"% positive",x.free&&"free"];
+  if(src==="kym")sub.push(ago(x.date));
+  if(x.mature)sub.push("mature topic");
+  b.append(el("div","sub",sub.filter(Boolean).join(" · ")));
+  if(src==="roblox")b.append(el("div","sub",Object.entries(x.lists).map(([n,r])=>`#${r} ${n}`).join(", ")+(x.change!=null?` · ${x.change>0?"+":""}${x.change}% vs yesterday`:"")));
+  if(src==="steam"){b.append(el("div","sub",x.rank?`#${x.rank} on Steam, `+(x.last?`was #${x.last} last week`:"not ranked last week"):"Outside the top 100"));if(x.category)b.append(el("div","sub",x.category))}
+  const w=x.revamp||(x.reason?{text:x.reason}:null);if(w){const e=el("div","why");e.append(w.url?link(w.text,w.url):document.createTextNode(w.text));if(w.date)e.append(` (${ago(w.date)})`);b.append(e)}
+  if(x.summary)b.append(el("p","sum",x.summary));
+  if(x.query){const l=el("div","links"),q=encodeURIComponent(x.query);l.append(link("Find Roblox games","https://www.roblox.com/discover/?Keyword="+q));l.append(src!=="tiktok"?link("See it on TikTok","https://www.tiktok.com/search?q="+q):link("Look up meaning","https://knowyourmeme.com/search?q="+q));b.append(l)}
+  const s=el("div","side");if(x.momentum)s.append(el("span","m "+x.momentum,LABEL[x.momentum]));if(x.curve&&x.curve.length>1)s.append(spark(x.curve));s.append(fit(x));
+  li.append(b,s);return li}
+function draw(){
+  $("ages").replaceChildren(...AGES.map(([k,n])=>{const b=el("button","",n);b.setAttribute("aria-pressed",k===age);b.onclick=()=>{age=k;shown={};draw();$("ages").children[AGES.findIndex(a=>a[0]===k)].focus()};return b}));
+  $("kind").replaceChildren(...KINDS.map(([k,n],i)=>{const b=el("button","",n);b.setAttribute("aria-pressed",k===kind);b.onclick=()=>{kind=k;shown={};draw();$("kind").children[i].focus()};return b}));
+  $("hint").textContent=(kind==="new"?"Roblox and Steam show games from the last 6 months, most players first.":kind==="revamp"?"Roblox and Steam show older games that made a big change or are surging again. The green line says why.":"Roblox and Steam show everything.")+(age==="all"?"":" Age groups are estimates, best fit first.");
+  const q=$("q").value.trim().toLowerCase(),m=$("mom").value;
+  $("main").replaceChildren(...SOURCES.map(([src,name])=>{
+    const sec=el("section"),h=el("div","head");h.append(el("h2","",name));sec.append(h);
+    const d=data[src];if(d===undefined){sec.append(el("p","empty","Loading. This can take about 20 seconds."));return sec}
+    if(!d){sec.append(el("p","warn","This source didn't load. Press Refresh to try again."));return sec}
+    const game=GAMES.includes(src);let list=d.items.filter(x=>(!game||((kind==="all"||x[kind])&&(!$("small").checked||x.players<HUGE)))&&(age==="all"||x.fit[age]>=CUT)&&(!m||x.momentum===m||(m==="rising"&&x.momentum==="new"))&&(!q||(x.title+" "+x.category+" "+(x.summary||"")).toLowerCase().includes(q)));
+    if(src==="steam"&&kind==="all")list.sort((a,b)=>b.climb-a.climb);else if(game&&kind==="new")list.sort((a,b)=>b.players-a.players);else if(src==="steam"&&kind==="revamp")list.sort((a,b)=>b.revamp.date-a.revamp.date);
+    if(age!=="all")list=list.map((x,i)=>[x,i]).sort((a,b)=>b[0].fit[age]-a[0].fit[age]||a[1]-b[1]).map(a=>a[0]);
+    h.append(el("span","meta",`${list.length} shown`+(d.fetched?` · updated ${ago(d.fetched)}`:"")));
+    if(d.note)sec.append(el("p","warn",d.note));
+    if(!list.length)sec.append(el("p","empty",d.items.length?"Nothing matches these filters.":"No trends loaded."));
+    const n=shown[src]||PAGE,ul=el("ul");ul.append(...list.slice(0,n).map(x=>row(src,x)));sec.append(ul);
+    if(list.length>n){const b=el("button","btn more","Show more");b.onclick=()=>{shown[src]=n+PAGE;draw()};sec.append(b)}
+    return sec}))}
+async function load(force){
+  const id=++busy;$("refresh").disabled=true;$("refresh").textContent="Loading…";
+  await Promise.all(SOURCES.map(async([src])=>{
+    let got=null;
+    try{const r=await fetch(`/api/trends?source=${src==="tiktok"?"tiktok"+$("days").value:src}${force&&LOCAL?"&force=1":""}`);if(r.ok)got=await r.json()}catch{}
+    if(id===busy){data[src]=got||data[src]||null;draw()}}));
+  if(id===busy){$("refresh").disabled=false;$("refresh").textContent="Refresh"}}
+$("q").oninput=$("mom").onchange=$("small").onchange=()=>{shown={};draw()};
+$("days").onchange=()=>{delete data.tiktok;draw();load()};$("refresh").onclick=()=>load(true);
+draw();load();setInterval(()=>load(),30*60*1000);
+</script>
+</html>

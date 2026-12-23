@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "buildCommand": null,
+  "outputDirectory": ".",
+  "functions": { "api/trends.py": { "maxDuration": 60 } }
+}

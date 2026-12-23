@@ -1,0 +1,47 @@
+"""Run Trend Tracker on this computer:  python server.py"""
+import sys, webbrowser
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "api"))
+from trends import handler
+
+PORT = 8765
+
+
+class Handler(handler):
+    def do_GET(self):
+        path = urlparse(self.path).path
+        if path == "/":
+            return self.reply(200, "text/html; charset=utf-8", (HERE / "index.html").read_bytes())
+        if path == "/api/trends":
+            return super().do_GET()
+        self.reply(404, "text/plain", b"Not found")
+
+    def log_message(self, *args):
+        pass
+
+
+class Server(ThreadingHTTPServer):
+    # On Windows, address reuse would let a second copy share the port.
+    allow_reuse_address = sys.platform != "win32"
+
+
+if __name__ == "__main__":
+    address = f"http://localhost:{PORT}"
+    try:
+        server = Server(("127.0.0.1", PORT), Handler)
+    except OSError:
+        print(f"Trend Tracker is already running. Opening {address}")
+        if "--no-browser" not in sys.argv:
+            webbrowser.open(address)
+        sys.exit()
+    print(f"Trend Tracker is running at {address}\nClose this window to stop it.")
+    if "--no-browser" not in sys.argv:
+        webbrowser.open(address)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
