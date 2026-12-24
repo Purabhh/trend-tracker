@@ -105,7 +105,15 @@ def roblox(name, keys):
     games = {}
     for query in dict.fromkeys([name, name + " horror", *MONSTERS.get(name, [])[:3]]):
         url = f"https://apis.roblox.com/search-api/omni-search?searchQuery={quote(query)}&pageType=all&sessionId={uuid.uuid4()}"
-        for group in json.loads(get(url)).get("searchResults", []):
+        for wait in (1.5, 3, None):  # Roblox turns away some lookups when many arrive together
+            try:
+                found = json.loads(get(url))
+                break
+            except OSError:
+                if wait is None:
+                    raise
+                time.sleep(wait)
+        for group in found.get("searchResults", []):
             for c in group.get("contents", []):
                 if "playerCount" in c and named_in(c.get("name", ""), keys):
                     games[c["universeId"]] = {"name": c["name"], "players": c["playerCount"] or 0,
