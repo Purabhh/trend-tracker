@@ -46,14 +46,31 @@ svg{display:block}polyline{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-l
 .empty{padding:20px 0;color:var(--dim)}
 .more{margin:14px 0}
 footer{color:var(--dim);font-size:13px;padding-top:26px;padding-bottom:34px}
-@media(max-width:520px){header,main,footer{padding-left:14px;padding-right:14px}.ages button{font-size:15px}#q{flex:1 1 100%}}
+.phone{display:none}
+@media(max-width:700px){
+header,main,footer{padding-left:14px;padding-right:14px}header{padding-top:12px}
+h1{font-size:21px;margin:0 auto 0 0}.top{gap:8px 14px}.top>a{font-size:14px;padding:6px 0}
+input,select{font-size:16px}#q{flex:1 0 60%;min-width:0}.btn.phone{display:block}.wide{display:none}span.phone{display:inline}
+#mom,#days,#refresh,.ages,.pick,.hint{display:none}
+.filters #mom,.filters #days{display:block;flex:1 1 40%;min-width:0}.filters #refresh{display:block;flex:1 0 100%}
+.filters .ages{display:grid;margin:10px 0}.filters .pick{display:flex}.filters .hint{display:block;margin-bottom:6px;font-size:13px}
+.ages button{font-size:14px;padding:11px 2px}.pick>span{display:none}.pick .seg{flex:1 0 100%}.pick .seg button{flex:1;padding:9px 4px;font-size:14px}
+#tabs{display:flex;position:sticky;top:0;z-index:2;background:var(--bg);margin-top:8px;padding:6px 14px;gap:6px}
+#tabs button{flex:1;font:inherit;font-size:14px;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 2px;cursor:pointer}
+#tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+main{display:block}main section:not(.on){display:none}.head{border:0;padding:0}h2{display:none}
+li{padding:9px 0;gap:2px 10px}li img{width:42px;height:42px}li svg{display:none}
+.sub,.why{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title,.sum{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.sum{margin-top:2px}
+.links{margin-top:0}.links a{padding:5px 0}.more{width:100%;padding:11px}}
 </style>
 <header>
   <div class="top">
     <h1>Trend Tracker</h1>
-    <a href="/horror.html" style="color:inherit">Horror tracker</a>
-    <a href="/connections.html" style="color:inherit">Trend connections</a>
+    <a href="/horror.html" style="color:inherit"><span class="wide">Horror tracker</span><span class="phone">Horror</span></a>
+    <a href="/connections.html" style="color:inherit"><span class="wide">Trend connections</span><span class="phone">Connections</span></a>
     <input id="q" type="search" placeholder="Search trends" aria-label="Search trends">
+    <button class="btn phone" id="filt" aria-expanded="false">Filters</button>
     <select id="mom" aria-label="Trend direction"><option value="">Any direction</option><option value="rising">Rising or new</option><option value="peaking">Near peak</option><option value="steady">Steady</option><option value="fading">Fading</option></select>
     <select id="days" aria-label="TikTok time range"><option value="7">TikTok: 7 days</option><option value="30">TikTok: 30 days</option></select>
     <button class="btn" id="refresh">Refresh</button>
@@ -62,6 +79,7 @@ footer{color:var(--dim);font-size:13px;padding-top:26px;padding-bottom:34px}
   <div class="pick"><span>Games</span><div class="seg" id="kind" role="group" aria-label="Which games"></div><label><input type="checkbox" id="small" checked> Hide games with 100K+ players</label></div>
   <p class="hint" id="hint"></p>
 </header>
+<nav class="phone" id="tabs" aria-label="Source"></nav>
 <main id="main"></main>
 <footer>Age groups are estimates from each trend's source, category and wording. None of these sites publishes audience ages. The four small bars show the estimate for under 13, 13–17, 18–24 and 25+; hover over them for the reasons.</footer>
 <script>
@@ -69,7 +87,9 @@ const AGES=[["all","All ages"],["u13","Under 13"],["teen","13–17"],["young","1
 const SOURCES=[["tiktok","TikTok hashtags"],["roblox","Roblox Charts"],["steam","Steam"],["kym","Know Your Meme"]];
 const LABEL={rising:"Rising",peaking:"Near peak",steady:"Steady",fading:"Fading",new:"New"};
 const KINDS=[["new","New, last 6 months"],["revamp","Revamped or back"],["all","All"]],GAMES=["roblox","steam"],HUGE=100000;
-const PAGE=25,CUT=60;
+const CUT=60,phone=matchMedia("(max-width:700px)"),page=()=>phone.matches?10:25;
+const SHORT={tiktok:"TikTok",roblox:"Roblox",steam:"Steam",kym:"Memes"};
+let tab="tiktok";try{tab=SHORT[localStorage.getItem("tab")]?localStorage.getItem("tab"):tab}catch{}
 const LOCAL=["localhost","127.0.0.1"].includes(location.hostname);
 const $=id=>document.getElementById(id);
 let data={},kind="new",age="all",shown={},busy=0;
@@ -102,8 +122,10 @@ function draw(){
   $("kind").replaceChildren(...KINDS.map(([k,n],i)=>{const b=el("button","",n);b.setAttribute("aria-pressed",k===kind);b.onclick=()=>{kind=k;shown={};draw();$("kind").children[i].focus()};return b}));
   $("hint").textContent=(kind==="new"?"Roblox and Steam show games from the last 6 months, most players first.":kind==="revamp"?"Roblox and Steam show older games that made a big change or are surging again. The green line says why.":"Roblox and Steam show everything.")+(age==="all"?"":" Age groups are estimates, best fit first.");
   const q=$("q").value.trim().toLowerCase(),m=$("mom").value;
+  const set=(age!=="all")+(kind!=="new")+!!m+($("days").value!=="7")+!$("small").checked;$("filt").textContent=set?`Filters (${set})`:"Filters";
+  $("tabs").replaceChildren(...SOURCES.map(([k],i)=>{const b=el("button","",SHORT[k]);b.setAttribute("aria-pressed",k===tab);b.onclick=()=>{tab=k;try{localStorage.setItem("tab",k)}catch{}draw();const top=$("main").getBoundingClientRect().top+scrollY-$("tabs").offsetHeight;if(scrollY>top)scrollTo(0,top);$("tabs").children[i].focus({preventScroll:true})};return b}));
   $("main").replaceChildren(...SOURCES.map(([src,name])=>{
-    const sec=el("section"),h=el("div","head");h.append(el("h2","",name));sec.append(h);
+    const sec=el("section",src===tab?"on":""),h=el("div","head");h.append(el("h2","",name));sec.append(h);
     const d=data[src];if(d===undefined){sec.append(el("p","empty","Loading. This can take about 20 seconds."));return sec}
     if(!d){sec.append(el("p","warn","This source didn't load. Press Refresh to try again."));return sec}
     const game=GAMES.includes(src);let list=d.items.filter(x=>(!game||((kind==="all"||x[kind])&&(!$("small").checked||x.players<HUGE)))&&(age==="all"||x.fit[age]>=CUT)&&(!m||x.momentum===m||(m==="rising"&&x.momentum==="new"))&&(!q||(x.title+" "+x.category+" "+(x.summary||"")).toLowerCase().includes(q)));
@@ -112,8 +134,8 @@ function draw(){
     h.append(el("span","meta",`${list.length} shown`+(d.fetched?` · updated ${ago(d.fetched)}`:"")));
     if(d.note)sec.append(el("p","warn",d.note));
     if(!list.length)sec.append(el("p","empty",d.items.length?"Nothing matches these filters.":"No trends loaded."));
-    const n=shown[src]||PAGE,ul=el("ul");ul.append(...list.slice(0,n).map(x=>row(src,x)));sec.append(ul);
-    if(list.length>n){const b=el("button","btn more","Show more");b.onclick=()=>{shown[src]=n+PAGE;draw()};sec.append(b)}
+    const n=shown[src]||page(),ul=el("ul");ul.append(...list.slice(0,n).map(x=>row(src,x)));sec.append(ul);
+    if(list.length>n){const b=el("button","btn more","Show more");b.onclick=()=>{shown[src]=n+page();draw()};sec.append(b)}
     return sec}))}
 async function load(force){
   const id=++busy;$("refresh").disabled=true;$("refresh").textContent="Loading…";
@@ -123,6 +145,7 @@ async function load(force){
     if(id===busy){data[src]=got||data[src]||null;draw()}}));
   if(id===busy){$("refresh").disabled=false;$("refresh").textContent="Refresh"}}
 $("q").oninput=$("mom").onchange=$("small").onchange=()=>{shown={};draw()};
+$("filt").onclick=()=>$("filt").setAttribute("aria-expanded",document.querySelector("header").classList.toggle("filters"));phone.onchange=()=>{shown={};draw()};
 $("days").onchange=()=>{delete data.tiktok;draw();load()};$("refresh").onclick=()=>load(true);
 draw();load();setInterval(()=>load(),30*60*1000);
 </script>

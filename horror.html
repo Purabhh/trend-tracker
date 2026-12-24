@@ -28,9 +28,20 @@ td{border-bottom:1px solid var(--line);padding:12px 12px 12px 0;vertical-align:t
 td strong{font-size:16px}.num{font-variant-numeric:tabular-nums}
 .tag{font-size:13px;font-weight:600}.tag.open{color:var(--up)}.tag.full{color:var(--hot)}
 .score{font:600 22px Bahnschrift,"Segoe UI",sans-serif}
-.small{font-size:13px;padding:3px 9px}.items{margin:4px 0 0;padding:0;list-style:none;font-size:13px}.items li{margin-top:3px;overflow-wrap:anywhere}
+#all[hidden]{display:none}.small{font-size:13px;padding:3px 9px}.items{margin:4px 0 0;padding:0;list-style:none;font-size:13px}.items li{margin-top:3px;overflow-wrap:anywhere}
 .chips{gap:8px}
-@media(max-width:520px){.wrap{padding-left:14px;padding-right:14px}#name{flex:1 1 100%}}
+details{margin-top:30px}summary{cursor:pointer;font:600 19px Bahnschrift,"Segoe UI",sans-serif;margin-bottom:8px}
+.phone{display:none}
+@media(max-width:700px){
+.wrap{padding:12px 14px 30px}h1{font-size:21px;flex:1 0 100%}.top{gap:6px 14px}.top>a{font-size:14px;padding:4px 0}#refresh{margin-left:auto}.lead{display:none}
+form{margin:10px 0 4px}input,select{font-size:16px}#name,#acc{flex:1 1 0}#sort{flex:1 0 100%}button{min-height:40px}
+.phone{display:block}h2{display:none}details{margin-top:0;border-top:1px solid var(--line)}summary{font-size:16px;padding:12px 0;margin:0}details[open]{padding-bottom:12px}
+.scroll{overflow:visible;margin-bottom:14px}table{display:block;min-width:0}thead{display:none}tbody{display:block}
+tr{display:grid;grid-template-columns:38px minmax(0,1fr);border-bottom:1px solid var(--line)}td{display:block;border:0;padding:0}
+td:first-child{padding-top:11px}td:nth-child(n+3){grid-column:2;padding:0 0 10px}td:nth-child(n+3)::before{content:attr(data-from);display:block;font-size:13px;font-weight:600;color:var(--dim)}
+tr:not(.open) td:nth-child(n+3):not([colspan]),tr:not(.open) .extra,td>strong{display:none}td.dim{grid-column:2}td.wait>strong{display:inline}
+.toggle{width:100%;text-align:left;border:0;background:none;padding:9px 0;border-radius:0;display:grid;grid-template-columns:minmax(0,1fr) auto}.toggle b{font-size:16px}.toggle .dim{grid-column:1}.toggle::after{content:"+";grid-area:1/2/3/3;align-self:center;font-size:20px;color:var(--dim);padding:0 4px}.open .toggle::after{content:"\2212"}
+.extra{padding-bottom:8px}#all{width:100%;margin-top:10px}}
 </style>
 <div class="wrap">
   <div class="top"><h1>Horror tracker</h1><a href="/">All trends</a><a href="/connections.html">Trend connections</a><button id="refresh">Refresh</button></div>
@@ -38,26 +49,26 @@ td strong{font-size:16px}.num{font-variant-numeric:tabular-nums}
   <form id="add"><input id="name" maxlength="40" placeholder="Monster name, like El Silbón" aria-label="Monster name"><button>Track it</button>
     <select id="sort" aria-label="Sort by"><option value="gap">Biggest gap first</option><option value="recent">Most recent views first</option><option value="views">Most TikTok views first</option><option value="players">Most Roblox players first</option></select></form>
   <p class="dim" id="status" role="status"></p><p class="warn" id="warn"></p>
-  <h2>TikTok views against Roblox players</h2>
-  <div id="chart"></div>
+  <details open><summary>TikTok views against Roblox players</summary><div id="chart"></div></details>
   <h2>Monsters</h2>
-  <div class="scroll"><table><thead><tr><th>Gap</th><th>Monster</th><th>TikTok hashtag</th><th>YouTube, past month</th><th>Roblox right now</th><th>Steam</th></tr></thead><tbody id="rows"></tbody></table></div>
-  <h2>New names to check</h2>
+  <div class="scroll"><table><thead><tr><th>Gap</th><th>Monster</th><th>TikTok hashtag</th><th>YouTube, past month</th><th>Roblox right now</th><th>Steam</th></tr></thead><tbody id="rows"></tbody></table><button class="phone" id="all" hidden></button></div>
+  <details open><summary>New names to check</summary>
   <p class="dim">Hashtags from the accounts below that aren't in the monster list. Some won't be monsters.</p>
-  <div class="chips" id="new"></div>
-  <h2>TikTok accounts it reads</h2>
+  <div class="chips" id="new"></div></details>
+  <details open><summary>TikTok accounts it reads</summary>
   <div class="chips" id="accounts"></div>
   <p class="dim" id="foundnote"></p><div class="chips" id="found"></div>
-  <form id="addacc"><input id="acc" maxlength="25" placeholder="@account" aria-label="TikTok account"><button>Add account</button></form>
-  <h2>How the gap works</h2>
-  <p class="dim" style="max-width:78ch">The gap runs from 0 to 100. It goes up with a monster's total TikTok hashtag views and its recent views (TikTok's top videos from the last 90 days plus YouTube's past month), and down with the number of people playing Roblox games named after it. Names that are also everyday words are marked down by 40%. Games are matched by name, so one that uses a monster without naming it is missed. TikTok only shares about 10 top videos per hashtag, so recent views are a minimum. Growth appears after this page has been opened at least 6 hours apart.</p>
+  <form id="addacc"><input id="acc" maxlength="25" placeholder="@account" aria-label="TikTok account"><button>Add account</button></form></details>
+  <details open><summary>How the gap works</summary>
+  <p class="dim" style="max-width:78ch">The gap runs from 0 to 100. It goes up with a monster's total TikTok hashtag views and its recent views (TikTok's top videos from the last 90 days plus YouTube's past month), and down with the number of people playing Roblox games named after it. Names that are also everyday words are marked down by 40%. Games are matched by name, so one that uses a monster without naming it is missed. TikTok only shares about 10 top videos per hashtag, so recent views are a minimum. Growth appears after this page has been opened at least 6 hours apart.</p></details>
 </div>
 <script>
 const $=id=>document.getElementById(id),LOCAL=["localhost","127.0.0.1"].includes(location.hostname);
 const num=n=>Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(n);
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let mine=read("horror.mine",[]),hidden=read("horror.hidden",[]),accounts=read("horror.accounts",[]),history=read("horror.history",{});
-let spotted=null,rows=new Map(),run=0;
+let spotted=null,rows=new Map(),run=0,every=false;
+const phone=matchMedia("(max-width:700px)"),opened=new Set(),fold=()=>document.querySelectorAll("details").forEach(d=>d.open=!phone.matches);
 const key=s=>s.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/^the\s+/,"").replace(/[^\p{L}\p{N}]/gu,"");
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function link(x,u){const a=el("a","",x);if(/^https:\/\//.test(u||""))a.href=u;a.target="_blank";a.rel="noopener noreferrer";return a}
@@ -78,14 +89,18 @@ function remember(d,at){
 function room(p){return p<100?["Wide open","open"]:p<2000?["Room for more","open"]:p<20000?["Competitive",""]:["Already big","full"]}
 function rowOf(k){
   const r=rows.get(k),tr=el("tr"),d=r.d;
-  if(!d){const c=el("td","dim",r.error||"Checking…");c.colSpan=5;const n=el("td");n.append(el("strong","",r.name));tr.append(n,c);return tr}
+  if(!d){const c=el("td","dim",r.error||"Checking…");c.colSpan=5;const n=el("td","wait");n.append(el("strong","",r.name));tr.className="open";tr.append(n,c);if(phone.matches){n.style.gridColumn="1/3";c.style.gridColumn="1/3"}return tr}
   const m=r.m,cells=Array.from({length:6},()=>el("td"));
   cells[0].append(el("div","score num",m.gap==null?"–":m.gap));
-  cells[1].append(el("strong","",d.name));
-  if(d.ambiguous)cells[1].append(el("div","dim","This word has other meanings, so its TikTok views are inflated and its gap is marked down."));
-  if(r.by&&r.by.length)cells[1].append(el("div","dim","Spotted on @"+r.by.slice(0,2).join(", @")));
-  if(r.note)cells[1].append(el("div","warn",r.note));
-  cells[1].append(btn("Hide",()=>{mine=mine.filter(n=>key(n)!==k);hidden=[...new Set([...hidden,k,d.key])];write("horror.mine",mine);write("horror.hidden",hidden);rows.delete(k);draw()},"Hide "+d.name));
+  ["","","TikTok hashtag","YouTube, past month","Roblox right now","Steam"].forEach((t,i)=>cells[i].dataset.from=t);
+  const flip=el("button","toggle phone"),quick=[m.views!=null&&num(m.views)+" TikTok views",m.players!=null&&num(m.players)+" on Roblox"].filter(Boolean).join(" · ");
+  flip.type="button";flip.append(el("b","",d.name),el("span","dim",quick));if(opened.has(k))tr.className="open";flip.setAttribute("aria-expanded",opened.has(k));
+  flip.onclick=()=>{const on=tr.classList.toggle("open");flip.setAttribute("aria-expanded",on);on?opened.add(k):opened.delete(k)};
+  const more=el("div","extra");cells[1].append(el("strong","",d.name),flip,more);
+  if(d.ambiguous)more.append(el("div","dim","This word has other meanings, so its TikTok views are inflated and its gap is marked down."));
+  if(r.by&&r.by.length)more.append(el("div","dim","Spotted on @"+r.by.slice(0,2).join(", @")));
+  if(r.note)more.append(el("div","warn",r.note));
+  more.append(btn("Hide",()=>{mine=mine.filter(n=>key(n)!==k);hidden=[...new Set([...hidden,k,d.key])];write("horror.mine",mine);write("horror.hidden",hidden);rows.delete(k);draw()},"Hide "+d.name));
   const list=(c,xs)=>{if(xs.length){const u=el("ul","items");for(const [t,url,after] of xs){const li=el("li");li.append(link(t,url),after||"");u.append(li)}c.append(u)}};
   if(d.tiktok){cells[2].append(el("div","num",num(m.views)+" views"),el("div","dim",num(d.tiktok.posts)+" posts in #"+d.tiktok.tag));
     const g=growth(d);if(g!=null)cells[2].append(el("div","tag open","+"+num(Math.max(0,g))+" views a day"));
@@ -95,13 +110,13 @@ function rowOf(k){
   if(d.steam){cells[5].append(el("div","num",d.steam.games.length+(d.steam.games.length===1?" listing":" listings")));list(cells[5],d.steam.games.slice(0,2).map(g=>[g.name,g.url]))}else cells[5].textContent="Not loaded";
   tr.append(...cells);return tr}
 function chart(list){
-  const W=1160,H=400,L=64,R=24,T=20,B=48,ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg");s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.setAttribute("role","img");s.setAttribute("aria-label","TikTok hashtag views across, Roblox players up. The table below has the same numbers.");
+  const small=phone.matches,W=small?360:1160,H=small?330:400,L=small?40:64,R=small?12:24,T=20,B=48,ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg");s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.setAttribute("role","img");s.setAttribute("aria-label","TikTok hashtag views across, Roblox players up. The table below has the same numbers.");
   const add=(t,a,x)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;s.append(e);return e};
   const ok=list.filter(r=>r.d&&r.m.views>0&&r.m.players!=null),lo=Math.min(5,...ok.map(r=>Math.floor(lg(r.m.views)))),hi=11;
   const X=v=>L+(W-L-R)*clamp((lg(v)-lo)/(hi-lo)),Y=v=>H-B-(H-T-B)*clamp(lg(v)/5.5);
-  for(let i=lo;i<=hi;i++){const x=L+(W-L-R)*(i-lo)/(hi-lo);add("line",{x1:x,x2:x,y1:T,y2:H-B,stroke:"var(--line)"});add("text",{x,y:H-B+18,"text-anchor":i===hi?"end":"middle"},num(10**i))}
+  for(let i=hi;i>=lo;i-=small?2:1){const x=L+(W-L-R)*(i-lo)/(hi-lo);add("line",{x1:x,x2:x,y1:T,y2:H-B,stroke:"var(--line)"});add("text",{x,y:H-B+18,"text-anchor":i===hi?"end":"middle"},num(10**i))}
   for(const v of [0,10,100,1000,10000,100000]){add("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--line)"});add("text",{x:L-8,y:Y(v)+4,"text-anchor":"end"},num(v))}
-  add("text",{x:W-R,y:H-8,"text-anchor":"end"},"TikTok hashtag views");add("text",{x:L+6,y:T+4},"People playing on Roblox");add("text",{x:W-R-6,y:H-B-8,"text-anchor":"end"},"Bottom right: popular, few Roblox players");
+  add("text",{x:W-R,y:H-8,"text-anchor":"end"},"TikTok hashtag views (best ideas sit bottom right)");add("text",{x:L+6,y:T+4},"People playing on Roblox");
   const tip=el("div");tip.id="tip";tip.hidden=true;const boxes=[];
   for(const r of [...ok].sort((a,b)=>b.m.gap-a.m.gap)){const x=X(r.m.views),y=Y(r.m.players),open=r.m.gap>=40;
     add("circle",{cx:x,cy:y,r:6,fill:open?"var(--hot)":"var(--bar)",stroke:"var(--card)","stroke-width":2});
@@ -113,7 +128,7 @@ function chart(list){
 function draw(){
   const by={gap:r=>r.m.gap??-1,recent:r=>r.m.recent,views:r=>r.m.views??-1,players:r=>r.m.players??-1}[$("sort").value];
   const all=[...rows.entries()].sort(([,a],[,b])=>(b.d?by(b):-2)-(a.d?by(a):-2));
-  $("rows").replaceChildren(...all.map(([k])=>rowOf(k)));chart(all.map(a=>a[1]));
+  const some=phone.matches&&!every?all.slice(0,10):all;$("rows").replaceChildren(...some.map(([k])=>rowOf(k)));$("all").hidden=some.length===all.length;$("all").textContent=`Show all ${all.length} monsters`;chart(all.map(a=>a[1]));
   const left=all.filter(([,r])=>!r.d&&!r.error).length;$("status").textContent=left?`Checking ${left} more. TikTok only allows slow lookups, so the first run takes about a minute.`:rows.size?`${rows.size} monsters checked. Numbers refresh every 6 hours, or when you press Refresh.`:"";
   $("refresh").disabled=!!left;
   if(!spotted)return;
@@ -142,6 +157,7 @@ function track(n){n=n.trim();const k=key(n);if(!k)return;hidden=hidden.filter(h=
 function follow(a){a=a.trim().replace(/^@/,"").toLowerCase();if(!/^[\w.]{2,24}$/.test(a)){$("warn").textContent="That doesn't look like a TikTok account name.";return}if(accounts.length>=8){$("warn").textContent="You can add up to 8 accounts.";return}if(!accounts.includes(a)&&!(spotted&&spotted.accounts.includes(a))){accounts.push(a);write("horror.accounts",accounts)}start()}
 $("add").onsubmit=e=>{e.preventDefault();track($("name").value);$("name").value=""};
 $("addacc").onsubmit=e=>{e.preventDefault();follow($("acc").value);$("acc").value=""};
+$("all").onclick=()=>{every=true;draw()};phone.onchange=()=>{fold();draw()};fold();
 $("sort").onchange=draw;$("refresh").onclick=()=>start(true);
 start();
 </script>

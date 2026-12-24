@@ -23,24 +23,29 @@ svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--in
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--line)}th{font-weight:600}.n{text-align:right;padding-right:26px}
 #scatter{overflow-x:auto}#scatter svg{min-width:760px}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:6px;font-size:13px;max-width:270px;display:none;z-index:5}
+details{margin-top:40px}summary{cursor:pointer;font:700 21px/1.2 Bahnschrift,"Segoe UI",sans-serif;margin-bottom:4px}#pick,.phone{display:none}
 @media(max-width:820px){.map{grid-template-columns:minmax(0,1fr)}.wrap{padding:18px 14px}}
+@media(max-width:700px){.wrap{padding:12px 14px 30px}h1{font-size:21px}.top{gap:6px 14px}.lede{font-size:14px;margin-bottom:10px}h2{font-size:18px;margin:14px 0 4px}
+details{margin-top:0;border-top:1px solid var(--line)}summary{font-size:16px;padding:12px 0;margin:0}details[open]{padding-bottom:12px}
+#mapbox,.wide{display:none}.phone{display:inline}#pick{display:block;width:100%;font:inherit;font-size:16px;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px}.map{gap:8px;margin-bottom:14px}
+.panel{padding:12px}#detail ul{margin-bottom:8px}#detail li{padding:3px 0}#scatter svg{min-width:0}svg text,svg .ax{font-size:12px}th,td{padding-right:8px;font-size:14px}.n{padding-right:8px}th:nth-child(4),td:nth-child(4){display:none}}
 </style>
 <div class="wrap">
 <div class="top"><h1>Trend Connections</h1><a href="/">Back to Trend Tracker</a></div>
 <p class="lede" id="lede">Loading live trends. This can take about 20 seconds.</p>
 <div id="body" hidden>
 <h2>Which ideas get mixed together</h2>
-<p class="lede">Each circle is a theme in new Roblox games, sized by how many people are playing. Pick one to see what's behind it.</p>
-<div class="map"><div class="panel"><div class="key"><span><svg viewBox="0 0 34 10"><path d="M0 5H34" stroke="var(--blue)" stroke-width="4"/></svg>Games already mix these (thicker = more)</span><span><svg viewBox="0 0 34 10"><path d="M0 5H34" stroke="var(--orange)" stroke-width="2.5" stroke-dasharray="6 4"/></svg>Mixes our three games use</span></div><div id="map"></div></div><div class="panel" id="detail" aria-live="polite"></div></div>
-<h2>Where players outnumber games</h2>
+<p class="lede"><span class="wide">Each circle is a theme in new Roblox games, sized by how many people are playing. </span>Pick <span class="wide">one</span><span class="phone">a theme</span> to see what's behind it.</p>
+<div class="map"><select id="pick" aria-label="Theme"></select><div class="panel" id="mapbox"><div class="key"><span><svg viewBox="0 0 34 10"><path d="M0 5H34" stroke="var(--blue)" stroke-width="4"/></svg>Games already mix these (thicker = more)</span><span><svg viewBox="0 0 34 10"><path d="M0 5H34" stroke="var(--orange)" stroke-width="2.5" stroke-dasharray="6 4"/></svg>Mixes our three games use</span></div><div id="map"></div></div><div class="panel" id="detail" aria-live="polite"></div></div>
+<details open><summary>Where players outnumber games</summary>
 <p class="lede">Higher means a typical game on that theme has more players. Further left means fewer new games are competing. Top left is the best place to be.</p>
-<div class="panel" id="scatter"></div>
-<h2>Three games built from the gaps</h2>
+<div class="panel" id="scatter"></div></details>
+<details open><summary>Three games built from the gaps</summary>
 <p class="lede">The green counts come from today's data.</p>
-<div class="games" id="games"></div>
-<h2>All the numbers</h2>
+<div class="games" id="games"></div></details>
+<details open><summary>All the numbers</summary>
 <div class="panel tw"><table id="table"></table></div>
-<p class="dim">Covers Roblox games from about the last 6 months that are on its Top Trending, Up-and-Coming or Top Playing lists. Themes are matched by words in the title and opening of the description, so some games are missed. Christmas is left out because it ends soon. Player counts change through the day, and these games already made the charts, so failed games on the same theme don't show up.</p>
+<p class="dim">Covers Roblox games from about the last 6 months that are on its Top Trending, Up-and-Coming or Top Playing lists. Themes are matched by words in the title and opening of the description, so some games are missed. Christmas is left out because it ends soon. Player counts change through the day, and these games already made the charts, so failed games on the same theme don't show up.</p></details>
 </div></div><div id="tip"></div>
 <script>
 const IDEAS=[
@@ -52,6 +57,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const S=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.append(e);return e};
 const med=a=>{a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
 const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+const phone=matchMedia("(max-width:700px)"),fold=()=>document.querySelectorAll("details").forEach(d=>d.open=!phone.matches);
 let D={},themes=[],links=[],sel="Eggs";
 function tip(node,text){const t=$("tip"),show=e=>{t.textContent=text;t.style.display="block";const r=node.getBoundingClientRect(),x=e.clientX??r.right,y=e.clientY??r.bottom;t.style.left=Math.min(x+14,innerWidth-t.offsetWidth-8)+"px";t.style.top=Math.min(y+14,innerHeight-t.offsetHeight-8)+"px"};node.addEventListener("pointermove",show);node.addEventListener("pointerleave",()=>t.style.display="none")}
 const both=(...t)=>D.fresh.filter(g=>t.every(x=>g.themes.includes(x)));
@@ -81,10 +87,10 @@ function detail(){
  const t=themes.find(x=>x.n===sel),d=$("detail");d.replaceChildren(el("h3","",t.n),el("p","",`${plural(t.count,"new game")}. A typical one has ${fmt(t.median)} players.`));
  const list=(h,a,f)=>{if(!a.length)return;d.append(el("b","",h));const u=el("ul");a.slice(0,5).forEach(x=>{const li=el("li"),k=el("a","",f(x));k.href=x.url;k.target="_blank";k.rel="noopener noreferrer";li.append(k);u.append(li)});d.append(u)};
  const has=a=>a.filter(x=>x.themes.includes(sel));
- list("Biggest new Roblox games",[...t.g].sort((a,b)=>b.players-a.players),x=>`${x.title.trim()} (${fmt(x.players)})`);list("Memes",has(D.kym),x=>x.title);list("TikTok",has(D.tiktok),x=>x.title);list("Steam, new or revamped",has(D.steam).filter(x=>x.new||x.revamp),x=>x.title);
+ list("Biggest new Roblox games",[...t.g].sort((a,b)=>b.players-a.players),x=>`${x.title.trim()} (${fmt(x.players)})`);const mixes=links.filter(l=>l.a===sel||l.b===sel).sort((a,b)=>b.g.length-a.g.length).slice(0,5);if(phone.matches&&mixes.length)d.append(el("p","","Often mixed with: "+mixes.map(l=>`${l.a===sel?l.b:l.a} (${plural(l.g.length,"game")})`).join(", ")));list("Memes",has(D.kym),x=>x.title);list("TikTok",has(D.tiktok),x=>x.title);list("Steam, new or revamped",has(D.steam).filter(x=>x.new||x.revamp),x=>x.title);
  const i=IDEAS.filter(i=>i.mix.includes(sel));if(i.length)d.append(el("p","proof","Used in: "+i.map(x=>x.name).join(", ")))}
 function scatter(){
- const W=1160,H=430,L=70,B=48,T=14,Rr=30,s=S("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Typical players against number of new games, by theme. The same numbers are in the table below."});
+ const small=phone.matches,W=small?350:1160,H=small?340:430,L=small?44:70,B=48,T=14,Rr=small?12:30,s=S("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Typical players against number of new games, by theme. The same numbers are in the table below."});
  const mx=Math.max(...themes.map(t=>t.count))+2,lo=Math.log10(Math.min(...themes.map(t=>t.median))*.7),hi=Math.log10(Math.max(...themes.map(t=>t.median))*1.5),X=v=>L+v/mx*(W-L-Rr),Y=v=>H-B-(Math.log10(v)-lo)/(hi-lo)*(H-B-T);
  for(const v of[2e3,5e3,1e4,2e4,5e4,1e5,2e5,5e5])if(Math.log10(v)>lo&&Math.log10(v)<hi){S("path",{d:`M${L} ${Y(v)}H${W-Rr}`,stroke:"var(--line)","stroke-width":1},s);S("text",{class:"ax",x:L-10,y:Y(v)+4,"text-anchor":"end"},s).textContent=fmt(v)}
  for(let v=0;v<=mx;v+=5)S("text",{class:"ax",x:X(v),y:H-B+20,"text-anchor":"middle"},s).textContent=v;
@@ -97,7 +103,7 @@ function scatter(){
 function cards(){$("games").replaceChildren(...IDEAS.map(i=>{const c=el("article","panel"),n=both(...i.check).length;c.append(el("h3","",i.name),el("p","mix",i.mix.join(" + ")),el("p","",i.what),el("p","","The clip: "+i.clip),el("p","proof",`${n?plural(n,"new game"):"No new games"} on the charts ${n===1?"mixes":"mix"} ${i.check[0].toLowerCase()} and ${i.check[1]==="AI"?"AI":i.check[1].toLowerCase()}`.replace(" ai "," AI ")));return c}))}
 function table(){const h=el("tr");["Theme","New games","Typical players","Total players","Most often mixed with"].forEach((x,i)=>{const e=el("th",i>0&&i<4?"n":"",x);e.scope="col";h.append(e)});$("table").replaceChildren(h,...[...themes].sort((a,b)=>b.median-a.median).map(t=>{const r=el("tr"),b=t.best;[t.n,t.count,fmt(t.median),fmt(t.total),b?`${b.a===t.n?b.b:b.a} (${plural(b.g.length,"game")})`:"Nothing yet"].forEach((x,i)=>r.append(el("td",i>0&&i<4?"n":"",x)));return r}))}
 (async()=>{try{const got=await Promise.all(["roblox","steam","kym","tiktok7"].map(s=>fetch("/api/trends?source="+s).then(r=>r.json())));[D.roblox,D.steam,D.kym,D.tiktok]=got.map(g=>g.items);
- if(!D.roblox.some(g=>g.new))throw 0;build();$("lede").textContent=`Based on ${D.fresh.length} new Roblox games plus live memes, TikTok tags and Steam games.`;$("body").hidden=false;map();detail();scatter();cards();table()}
+ if(!D.roblox.some(g=>g.new))throw 0;build();$("lede").textContent=`Based on ${D.fresh.length} new Roblox games plus live memes, TikTok tags and Steam games.`;$("body").hidden=false;fold();$("pick").append(...[...themes].sort((a,b)=>b.total-a.total).map(t=>new Option(`${t.n}: ${plural(t.count,"new game")}`,t.n)));$("pick").onchange=()=>{sel=$("pick").value;map();detail()};$("pick").value=sel;phone.onchange=()=>{fold();$("pick").value=sel;map();detail();scatter()};map();detail();scatter();cards();table()}
  catch(e){console.error(e);$("lede").textContent="The trends didn't load. Refresh the page to try again."}})();
 </script>
 </html>
