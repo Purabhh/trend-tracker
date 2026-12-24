@@ -10,25 +10,120 @@ TAGS = ["horrorstories", "horrorstory", "scarystories", "folklorestories", "urba
 FRESH_DAYS = 90
 SPOT_HOURS, LOOKUP_HOURS = 3, 6
 
-# Known creatures, with other spellings. Used to read captions and to match game names.
-MONSTERS = {
-    "El Silbón": ["silbon"], "The Hob": [], "Hachishakusama": ["hasshakusama", "eight feet tall", "8 feet tall"],
-    "La Llorona": ["llorona"], "Krampus": [], "Wendigo": [], "Skinwalker": [], "Nykur": ["nokken", "nykk"],
-    "Kuchisake-onna": ["slit mouthed woman"], "Teke Teke": [], "Pocong": [], "Kuntilanak": ["pontianak"],
-    "Aswang": [], "Manananggal": [], "Tikbalang": [], "Penanggalan": ["krasue", "leyak"], "Baba Yaga": [],
-    "El Chupacabra": ["chupacabra", "chupacabras"], "El Cucuy": ["cucuy", "el coco"], "El Charro Negro": ["charro negro"],
-    "La Lechuza": ["lechuza"], "Tokoloshe": [], "Popobawa": [], "Ghoul": [], "Jinn": ["djinn"], "Banshee": [],
-    "Kelpie": [], "Nuckelavee": [], "Black Annis": [], "Redcap": [], "Jenny Greenteeth": [], "Draugr": [],
-    "Rake": [], "Mothman": [], "Jersey Devil": [], "Slenderman": ["slender man"], "Siren Head": [], "Bloody Mary": [],
-    "Kappa": [], "Oni": [], "Jorogumo": [], "Gashadokuro": [], "Noppera-bo": ["nopperabo"], "Hanako-san": ["hanako"],
-    "Okiku": [], "Kunekune": [], "Grim Reaper": [], "Huldra": [], "Aka Manto": [], "Jiangshi": [], "Gumiho": ["kumiho", "kitsune", "nine tailed fox"], "Bunyip": [], "Yara-ma-yha-who": [],
-    "Mapinguari": [], "Curupira": [], "Saci": ["saci perere"], "Cuca": [], "La Ciguapa": ["ciguapa"], "Tué Tué": [],
-    "Pishtaco": [], "Bell Witch": [], "Strigoi": [], "Leshy": [], "Rusalka": [], "Domovoi": [], "Churel": ["chudail"],
-    "Rakshasa": [], "Vetala": ["vetal"], "Nale Ba": [], "Crooked Man": [], "Bagul": [], "Lamia": [], "Anansi": [],
-    "Grýla": [], "Perchta": [], "Yule Cat": [], "Sayona": ["la sayona"], "Madremonte": [], "Dullahan": [],
-}
+# Known creatures with the other names and spellings people use. A name starting with ~ is also an everyday
+# phrase, so a title using it only counts when the title sounds like a horror game too.
+MONSTERS = {name.strip(): [o.strip() for o in others.split(",") if o.strip()] for name, _, others in (
+    line.partition(":") for line in """
+El Silbón: silbon, ~the whistler, ~whistler, ~whistling man
+The Hob: hobb
+Hachishakusama: hasshakusama, hachishaku sama, hachishaku, eight feet tall, 8 feet tall, ~eight foot tall woman, ~tall lady, 八尺様
+La Llorona: llorona, ~weeping woman, ~crying woman, ~wailing woman
+Krampus: krampusnacht
+Wendigo: windigo, wendigoon
+Skinwalker: skin walker, skinwalkers, yee naaldlooshii
+Nykur: nokken, nøkken, nökken, nykk, nixie, ~water horse
+Kuchisake-onna: kuchisake, slit mouthed woman, slit mouth woman, ~slit mouth
+Teke Teke: teketeke, tek tek
+Pocong: pochong
+Kuntilanak: pontianak, kunti, matianak
+Aswang: asuwang
+Manananggal: mananangal, mananggal
+Tikbalang: tigbalang
+Penanggalan: penanggal, hantu penanggal
+Krasue: ~ahp, kra sue
+Leyak: leak bali
+Baba Yaga: babayaga, baba jaga
+El Chupacabra: chupacabra, chupacabras, chupa cabra
+El Cucuy: cucuy, el coco, el cuco, coco man, ~boogeyman, ~bogeyman, ~boogieman
+El Charro Negro: charro negro, ~black horseman
+La Lechuza: lechuza, ~witch owl, ~owl witch
+Tokoloshe: tokoloshi, tikoloshe, thokolosi
+Popobawa: popo bawa
+Ghoul: ghul
+Jinn: djinn, ~jin
+Banshee: bean sidhe
+Kelpie: each uisge
+Nuckelavee: nuckalavee
+Black Annis: black agnes
+Redcap: ~red cap, powrie
+Jenny Greenteeth: ginny greenteeth
+Draugr: draug, draugar
+Rake: the rake
+Mothman: moth man
+Jersey Devil: leeds devil
+Slenderman: slender man, ~slender
+Siren Head: sirenhead
+Bloody Mary:
+Kappa:
+Oni:
+Jorogumo: joro gumo, ~spider woman
+Gashadokuro: gasha dokuro, ~giant skeleton
+Noppera-bo: nopperabo, ~faceless ghost
+Hanako-san: hanako, toire no hanako, ~toilet ghost
+Okiku: okiku doll
+Kunekune: kune kune
+Kisaragi Station: kisaragi
+Grim Reaper: santa muerte, ~the reaper, ~reaper
+Huldra: hulder, huldufolk
+Aka Manto: akamanto, ~red cape, ~red paper blue paper
+Jiangshi: jiang shi, hopping vampire, chinese vampire
+Gumiho: kumiho, nine tailed fox, ~9 tailed fox
+Kitsune:
+Bunyip:
+Yara-ma-yha-who: yara ma
+Mapinguari:
+Curupira:
+Saci: saci perere
+Cuca:
+La Ciguapa: ciguapa
+Tué Tué: tue tue, chonchon
+Pishtaco: pistaco
+Bell Witch:
+Strigoi: strigoi vampire
+Leshy: leshen, leshiy
+Rusalka:
+Domovoi: domovoy
+Churel: chudail, churail, petni
+Rakshasa:
+Vetala: vetal, betaal, baital
+Nale Ba: naale ba
+Crooked Man:
+Bagul: bughuul
+Lamia:
+Anansi:
+Grýla: gryla
+Perchta: frau perchta
+Yule Cat: jolakotturinn
+La Sayona: sayona
+Madremonte: madre monte
+Dullahan: ~headless horseman
+Aicha Kandicha: kandicha, aisha kandisha, aicha kandisha, qandisha
+Abu Fanous: abu fanoos
+Umm Al Duwais: um al duwais
+Myling: mylingar
+Pombero:
+Luison: lobizon
+Cadejo: el cadejo
+La Siguanaba: siguanaba, cegua, la cegua
+Phi Tai Hong: phi tai
+Nang Tani:
+Nang Nak: mae nak
+Tiyanak: impakto baby
+Tuyul: toyol
+Genderuwo: gendruwo
+Sundel Bolong: ~hollow back ghost
+Mimic: ~the mimic
+Black Eyed Kids: black eyed children
+Smile Dog: smiledog
+Momo:
+Cartoon Cat:
+Goatman: goat man
+Bigfoot: sasquatch
+Dogman: ~dog man
+Backrooms Entity: bacteria entity
+""".strip().splitlines())}
 START = ["El Silbón", "The Hob", "Hachishakusama", "La Llorona", "Krampus", "Wendigo", "Skinwalker", "Kuchisake-onna"]
-AMBIGUOUS = {"hob", "rake", "oni", "kappa", "jinn", "ghoul", "cuca", "saci", "okiku", "lamia", "redcap", "banshee"}
+AMBIGUOUS = {"hob", "rake", "oni", "kappa", "jinn", "ghoul", "cuca", "saci", "okiku", "lamia", "redcap", "banshee", "momo", "mimic"}
 # Hashtags that describe a video instead of naming a creature.
 GENERIC = re.compile(
     r"horror|scar[ey]|creep|spook|stor(?:y|ies)|historia|legend|leyenda|folk|myth|mitolog|terror|miedo|fyp|foryou|parati|viral"
@@ -58,7 +153,12 @@ def key_of(name):
     return "".join(w[1:] if len(w) > 1 and w[0] == "the" else w)
 
 
-KNOWN = {key_of(form): name for name, others in MONSTERS.items() for form in [name, *others]}
+KNOWN = {}
+for _name, _others in MONSTERS.items():
+    for _form in [_name, *_others]:
+        if _form[0] != "~":
+            KNOWN.setdefault(key_of(_form), _name)
+SCARY = re.compile(r"horror|scar[ey]|creepy|haunt|nightmare|anomal|ghost|monster|legend|folklore|surviv|escape|terror|miedo|💀|👻|🔪|🩸", re.I)
 
 
 def named_in(text, keys):
@@ -101,9 +201,14 @@ def tiktok(name, keys):
             "videos": sorted(videos, key=lambda v: -v["date"])}
 
 
-def roblox(name, keys):
-    games = {}
-    for query in dict.fromkeys([name, name + " horror", *MONSTERS.get(name, [])[:3]]):
+def roblox(name, keys, others=()):
+    """Every game named after the creature, under any of its names. A game found under two names counts once."""
+    games, loose = {}, {key_of(o[1:]) for o in others if o[0] == "~"}
+    strict = keys | {key_of(o) for o in others if o[0] != "~"}
+    if key_of(name) in AMBIGUOUS:  # "Rake And Roll Eggs" isn't about the Rake
+        strict, loose = strict - {key_of(name)}, loose | {key_of(name)}
+    queries = [name, name + " horror", *(o[1:] + " horror" if o[0] == "~" else o for o in others)]
+    for query in list({key_of(q): q for q in reversed(queries)}.values())[::-1]:
         url = f"https://apis.roblox.com/search-api/omni-search?searchQuery={quote(query)}&pageType=all&sessionId={uuid.uuid4()}"
         for wait in (1.5, 3, None):  # Roblox turns away some lookups when many arrive together
             try:
@@ -115,7 +220,9 @@ def roblox(name, keys):
                 time.sleep(wait)
         for group in found.get("searchResults", []):
             for c in group.get("contents", []):
-                if "playerCount" in c and named_in(c.get("name", ""), keys):
+                title = c.get("name", "")
+                if "playerCount" in c and (
+                        named_in(title, strict) or named_in(title, loose) and (SCARY.search(title) or len(words(title)) <= 3)):
                     games[c["universeId"]] = {"name": c["name"], "players": c["playerCount"] or 0,
                                               "url": f"https://www.roblox.com/games/{c['rootPlaceId']}"}
     return {"games": sorted(games.values(), key=lambda g: -g["players"])}
@@ -171,14 +278,17 @@ PLATFORMS = {"tiktok": tiktok, "roblox": roblox, "youtube": youtube, "steam": st
 
 
 def lookup(name, force=False):
-    name = " ".join(name.split())
+    """`name` can carry extra names after commas: "El Silbon, The Whistler"."""
+    name, *extra = [" ".join(part.split()) for part in name.split(",") if key_of(part)][:7]
     name = KNOWN.get(key_of(name), name)
-    keys = {key_of(form) for form in [name, *MONSTERS.get(name, [])]}
+    others = list({key_of(o): o for o in [*reversed(extra), *reversed(MONSTERS.get(name, []))] if key_of(o) != key_of(name)}.values())[::-1]
+    keys = {key_of(form) for form in [name, *others] if form[0] != "~"}
 
     def fetch(old):
-        out, failed = {"name": name, "key": key_of(name), "ambiguous": key_of(name) in AMBIGUOUS}, []
+        out, failed = {"name": name, "key": key_of(name), "ambiguous": key_of(name) in AMBIGUOUS,
+                       "others": [o.lstrip("~") for o in others]}, []
         with ThreadPoolExecutor(4) as pool:
-            jobs = {p: pool.submit(f, name, keys) for p, f in PLATFORMS.items()}
+            jobs = {p: pool.submit(f, name, keys, *([others] if p == "roblox" else [])) for p, f in PLATFORMS.items()}
         for p, job in jobs.items():
             try:
                 out[p] = job.result()
@@ -188,7 +298,8 @@ def lookup(name, force=False):
                 failed.append({"tiktok": "TikTok", "roblox": "Roblox", "youtube": "YouTube", "steam": "Steam"}[p])
         return out, f"Couldn't check {', '.join(failed)} just now." if failed else ""
 
-    return cached(hashlib.sha1(key_of(name).encode()).hexdigest()[:16], LOOKUP_HOURS, force, fetch)
+    identity = ",".join([key_of(name), *sorted(key_of(o) for o in others)])  # new names mean a new check
+    return cached(hashlib.sha1(identity.encode()).hexdigest()[:16], LOOKUP_HOURS, force, fetch)
 
 
 def spot(extra=(), force=False):

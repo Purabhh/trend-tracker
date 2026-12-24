@@ -20,8 +20,8 @@ def respond(query):
             result = spot(extra, force)
     else:
         name = query.get("name", [""])[0].strip()
-        if len(name) > 40 or not key_of(name):
-            return 400, {"error": "Type a name up to 40 characters long"}, False
+        if len(name) > 160 or not any(key_of(part) for part in name.split(",")):
+            return 400, {"error": "Type a name, with any other names after commas"}, False
         result = lookup(name, force)
     return 200, result, not result["note"]
 
