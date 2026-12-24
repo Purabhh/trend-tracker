@@ -153,7 +153,7 @@ def fetch_tiktok(days):
             category = "Games" if "Games" in cats else (cats[0] if cats else name)
             fit, why, mature = estimate("tiktok", tag, (CATEGORY, category, f"{category} category"))
             found[tag] = {
-                "id": "tt:" + tag, "title": "#" + tag, "query": tag, "category": category,
+                "id": "tt:" + tag, "themes": themes(tag), "title": "#" + tag, "query": tag, "category": category,
                 "url": "https://www.tiktok.com/tag/" + urllib.request.quote(tag),
                 "views": int(row.get("vv") or 0), "posts": int(row.get("publishCnt") or 0),
                 "curve": [round(v, 1) for v in curve], "momentum": tiktok_momentum(curve),
@@ -163,6 +163,34 @@ def fetch_tiktok(days):
         raise RuntimeError("TikTok returned no hashtags")
     note = f"{failures} of {len(TIKTOK_CATEGORIES)} categories did not load" if failures else ""
     return sorted(found.values(), key=lambda x: -x["views"]), note
+
+
+# Themes used by the Connections page. Matched on the title plus the opening of the description.
+THEMES = {name: re.compile(pattern, re.I) for name, pattern in {
+    "Eggs": r"\beggs?\b",
+    "Ragdolls": r"ragdoll",
+    "Stealing": r"\bsteal|thief|\brob\b|heist|\bloot",
+    "Sniping": r"\bsnip|\bhunt|hitman",
+    "Raising": r"\bgrow|\braise|\bfeed|\btame|\bbaby",
+    "Launching": r"\bthrow|launch|crash down|\bjump to",
+    "Anime": r"anime|shinobi|ninja|jujutsu|catgirl|catboy",
+    "Horror": r"horror|scary|skinwalker|haunted|\bsiren|creepy|auntie|backrooms",
+    "Spot the fake": r"anomal|not auntie|don.t trust|skinwalker|impost[eo]r|100% murderer",
+    "Real physics": r"crash|destruct|damage|realistic|physics|wreck",
+    "Animals": r"animal|monkey|\bape\b|mouse|\bfish|bunny|\bcats?\b|\bdogs?\b|\bworms?\b",
+    "Food": r"\beat\b|\bfeed|cook|burger|\bfood|bakery|pizza",
+    "Hiding": r"\bhide|hideout|disguise|\bblend in",
+    "Dumb jokes": r"\bfart|\bmog\b|bestie|cheater|streamer|goof|lucy says",
+    "Word and party": r"\bwords?\b|chess|draft|answers|feud",
+    "Tycoon": r"tycoon|\bbuild|flip for|record shop",
+    "Survival": r"surviv|escape|invasion|purge|\bdays\b",
+    "AI": r"\bai\b|\brobots?\b",
+    "Christmas": r"christmas|\bx-?mas|santa|\U0001F384",
+}.items()}
+
+
+def themes(text):
+    return [name for name, pattern in THEMES.items() if pattern.search(text)]
 
 
 ROBLOX_REVAMP = re.compile(r"\b(?:rework\w*|revamp\w*|remaster\w*|remake|overhaul\w*|reborn|relaunch\w*"
@@ -239,6 +267,7 @@ def fetch_roblox():
             "players": g.get("playerCount") or 0, "likes": round(100 * up / (up + down)) if up + down else None,
             "lists": item["lists"], "change": change, "momentum": momentum,
             "new": fresh, "reason": reason, "revamp": revamp,
+            "themes": themes(g["name"] + " " + (d.get("description") or "")[:140]),
             "fit": fit, "why": why, "mature": mature,
         })
     return sorted(out, key=lambda x: min(x["lists"].values())), "Some release dates did not load" if missing else ""
@@ -379,6 +408,7 @@ def fetch_steam():
         reviews = (app.get("reviews") or {}).get("summary_filtered") or {}
         out.append({
             "id": f"st:{r['appid']}", "title": app["name"], "query": app["name"], "category": ", ".join(names[:3]),
+            "themes": themes(app["name"] + " " + ", ".join(names)),
             "url": f"https://store.steampowered.com/app/{r['appid']}", "image": image,
             "players": r.get("peak_in_game") or online.get(r["appid"], 0),
             "new": fresh, "reason": f"Released {round((now - born) / DAY)} days ago" if fresh else "",
@@ -410,7 +440,7 @@ def fetch_kym():
             days = (time.time() - when) / 86400
             fit, why, mature = estimate("kym", title, body=text)
             out[title] = {
-                "id": "km:" + title, "title": title, "query": title.split(" / ")[0], "category": kind,
+                "id": "km:" + title, "themes": themes(title), "title": title, "query": title.split(" / ")[0], "category": kind,
                 "url": node.findtext("link"), "image": html.unescape(image[1]) if image else None,
                 "summary": text[:260] + ("…" if len(text) > 260 else ""), "date": when,
                 "momentum": "new" if days <= 7 else "", "fit": fit, "why": why, "mature": mature,

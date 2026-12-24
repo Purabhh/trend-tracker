@@ -3,3 +3,9 @@ __pycache__/
 .vercel/
 .env*
 *.md
+launch.bat
+close.bat
+*.vbs
+window-icon.ps1
+.app-icon/
+*.log

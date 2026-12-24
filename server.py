@@ -7,6 +7,7 @@ from urllib.parse import urlparse
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "api"))
 from trends import handler
+import horror
 
 PORT = 8765
 
@@ -14,8 +15,14 @@ PORT = 8765
 class Handler(handler):
     def do_GET(self):
         path = urlparse(self.path).path
-        if path == "/":
-            return self.reply(200, "text/html; charset=utf-8", (HERE / "index.html").read_bytes())
+        page = {"/": "index.html", "/connections.html": "connections.html", "/horror.html": "horror.html"}.get(path)
+        if page:
+            return self.reply(200, "text/html; charset=utf-8", (HERE / page).read_bytes())
+        icon = {"/favicon.ico": "image/x-icon", "/trendtracker.svg": "image/svg+xml"}.get(path)
+        if icon:
+            return self.reply(200, icon, (HERE / path.lstrip("/")).read_bytes())
+        if path == "/api/horror":
+            return horror.handler.do_GET(self)
         if path == "/api/trends":
             return super().do_GET()
         self.reply(404, "text/plain", b"Not found")

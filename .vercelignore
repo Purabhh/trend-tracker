@@ -2,3 +2,11 @@ data
 __pycache__
 server.py
 *.bat
+*.vbs
+launch.bat
+close.bat
+window-icon.ps1
+.app-icon
+*.log
+trendtracker.png
+trendtracker.ico
