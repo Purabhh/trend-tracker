@@ -1,6 +1,7 @@
 """Horror tracker: spots monster names on TikTok, then checks each one on TikTok, YouTube, Roblox and Steam."""
 import hashlib, json, re, threading, time, unicodedata, uuid
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from urllib.parse import quote
 
 from _collect import DATA, DAY, get, save
@@ -122,6 +123,10 @@ Bigfoot: sasquatch
 Dogman: ~dog man
 Backrooms Entity: bacteria entity
 """.strip().splitlines())}
+# Hashtags to read when the name itself isn't the right one (#hob is mostly stoves) or people use two.
+HASHTAGS = {"The Hob": ["thehob"], "Nykur": ["nykur", "nokken"], "El Cucuy": ["elcucuy", "cucuy"],
+            "El Chupacabra": ["elchupacabra", "chupacabra"], "La Siguanaba": ["lasiguanaba", "siguanaba"],
+            "Skinwalker": ["skinwalker", "skinwalkers"], "Aicha Kandicha": ["aichakandicha", "kandicha"]}
 START = ["El Silbón", "The Hob", "Hachishakusama", "La Llorona", "Krampus", "Wendigo", "Skinwalker", "Kuchisake-onna"]
 AMBIGUOUS = {"hob", "rake", "oni", "kappa", "jinn", "ghoul", "cuca", "saci", "okiku", "lamia", "redcap", "banshee", "momo", "mimic"}
 # Hashtags that describe a video instead of naming a creature.
@@ -139,6 +144,12 @@ iraq turkey favela appalachia appalachian texas florida latino latina mexican no
 sea snow winter camping love satisfying challenge new part1 part2 fy fypage followme follow like comment reddit youtube asmr
 louisiana southcarolina northcarolina virginia westvirginia kentucky tennessee georgia alabama ohio michigan alaska oregon
 basketball choose choice vampire zombie bucket survivor choices quiz whatwouldyoudo""".split())
+
+# TikTok view totals on one day ({tag: [time, views]}), so growth can be measured on a device's first visit.
+try:
+    BASELINE = json.loads((Path(__file__).resolve().parent / "_baseline.json").read_text("utf-8"))
+except (OSError, ValueError):
+    BASELINE = {}
 
 _pace, _last = threading.Lock(), [0.0]
 
@@ -187,7 +198,7 @@ def tiktok_page(path):
     entries = json.loads(state.group(1))["source"]["data"]
     entry = next((v for k, v in entries.items() if "/embed/" in k), {})
     videos = [{"date": int(v["id"]) >> 32, "plays": v.get("playCount") or 0, "by": v.get("authorUniqueId") or "",
-               "text": (v.get("desc") or "")[:2500], "url": f"https://www.tiktok.com/@{v.get('authorUniqueId')}/video/{v['id']}"}
+               "text": (v.get("desc") or "")[:2500], "monsters": max(1, len({KNOWN[k] for k in named_in(v.get("desc") or "", KNOWN)})), "url": f"https://www.tiktok.com/@{v.get('authorUniqueId')}/video/{v['id']}"}
               for v in entry.get("videoList") or []]
     info = entry.get("embedInfo") or {}
     info = json.loads(info) if isinstance(info, str) else info
@@ -195,10 +206,14 @@ def tiktok_page(path):
 
 
 def tiktok(name, keys):
-    key = key_of(name)
-    info, videos = tiktok_page("tag/" + quote(key))
-    return {"tag": key, "views": int(info.get("viewCount") or 0), "posts": int(info.get("videoCount") or 0),
-            "videos": sorted(videos, key=lambda v: -v["date"])}
+    best, videos = None, {}
+    for tag in HASHTAGS.get(name, [key_of(name)]):
+        info, found = tiktok_page("tag/" + quote(tag))
+        videos.update((v["url"], v) for v in found)
+        one = {"tag": tag, "views": int(info.get("viewCount") or 0), "posts": int(info.get("videoCount") or 0)}
+        if not best or one["views"] > best["views"]:
+            best = one
+    return {**best, "videos": sorted(videos.values(), key=lambda v: -v["date"])}
 
 
 def roblox(name, keys, others=()):
@@ -285,7 +300,7 @@ def lookup(name, force=False):
     keys = {key_of(form) for form in [name, *others] if form[0] != "~"}
 
     def fetch(old):
-        out, failed = {"name": name, "key": key_of(name), "ambiguous": key_of(name) in AMBIGUOUS,
+        out, failed = {"name": name, "key": key_of(name), "ambiguous": key_of(name) in AMBIGUOUS and name not in HASHTAGS,
                        "others": [o.lstrip("~") for o in others]}, []
         with ThreadPoolExecutor(4) as pool:
             jobs = {p: pool.submit(f, name, keys, *([others] if p == "roblox" else [])) for p, f in PLATFORMS.items()}
@@ -299,7 +314,8 @@ def lookup(name, force=False):
         return out, f"Couldn't check {', '.join(failed)} just now." if failed else ""
 
     identity = ",".join([key_of(name), *sorted(key_of(o) for o in others)])  # new names mean a new check
-    return cached(hashlib.sha1(identity.encode()).hexdigest()[:16], LOOKUP_HOURS, force, fetch)
+    result = cached(hashlib.sha1(identity.encode()).hexdigest()[:16], LOOKUP_HOURS, force, fetch)
+    return {**result, "data": {**result["data"], "base": BASELINE.get((result["data"]["tiktok"] or {}).get("tag"))}}
 
 
 def spot(extra=(), force=False):
@@ -341,10 +357,11 @@ def spot(extra=(), force=False):
                     p["plays"] = max(p["plays"], v["plays"])
                 for n, known in found.items():
                     e = names.setdefault(n, {"name": n, "known": known, "videos": {}})
-                    e["videos"][v["url"]] = {"plays": v["plays"], "by": v["by"]}
+                    e["videos"][v["url"]] = {k: v.get(k, 1) for k in ("plays", "by", "date", "url", "monsters")}
         failed = [path.replace("tag/", "#") for path in paths if path not in pages]
         spotted = [{"name": e["name"], "known": e["known"], "plays": sum(v["plays"] for v in e["videos"].values()),
-                    "by": sorted({v["by"] for v in e["videos"].values()})} for e in names.values()]
+                    "by": sorted({v["by"] for v in e["videos"].values()}),
+                    "videos": sorted(e["videos"].values(), key=lambda v: -v["plays"])[:8]} for e in names.values()]
         spotted.sort(key=lambda e: (not e["known"], -e["plays"]))
         return ({"names": spotted[:24], "accounts": accounts, "start": START, "pages": pages,
                  "found": sorted(people.values(), key=lambda p: -p["plays"])[:12]},

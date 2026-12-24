@@ -22,11 +22,12 @@ form{margin:18px 0 6px;gap:8px}#name{flex:0 1 320px;min-width:0}
 #chart{position:relative;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px}
 #chart svg{display:block;width:100%;height:auto}#chart text{fill:var(--dim);font-size:12px}#chart text.n{fill:var(--ink);font-weight:600}
 #tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 9px;border-radius:6px;font-size:13px;max-width:260px}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:820px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:1040px}
 th{text-align:left;font-size:13px;font-weight:600;color:var(--dim);border-bottom:2px solid var(--ink);padding:6px 12px 6px 0;vertical-align:bottom}
 td{border-bottom:1px solid var(--line);padding:12px 12px 12px 0;vertical-align:top}
 td strong{font-size:16px}.num{font-variant-numeric:tabular-nums}
 .tag{font-size:13px;font-weight:600}.tag.open{color:var(--up)}.tag.full{color:var(--hot)}
+.lv3{color:var(--hot)}.lv2{color:var(--up)}.tag.lv1,.tag.lv0{color:var(--dim)}.when{display:block;margin:4px 0}.when text{fill:var(--dim);font-size:10px}
 .score{font:600 22px Bahnschrift,"Segoe UI",sans-serif}
 #all[hidden]{display:none}.small{font-size:13px;padding:3px 9px}.items{margin:4px 0 0;padding:0;list-style:none;font-size:13px}.items li{margin-top:3px;overflow-wrap:anywhere}
 .chips{gap:8px}
@@ -34,24 +35,25 @@ details{margin-top:30px}summary{cursor:pointer;font:600 19px Bahnschrift,"Segoe 
 .phone{display:none}
 @media(max-width:700px){
 .wrap{padding:12px 14px 30px}h1{font-size:21px;flex:1 0 100%}.top{gap:6px 14px}.top>a{font-size:14px;padding:4px 0}#refresh{margin-left:auto}.lead{display:none}
-form{margin:10px 0 4px}input,select{font-size:16px}#name,#acc{flex:1 1 0}#sort{flex:1 0 100%}button{min-height:40px}
+form{margin:10px 0 4px}input,select{font-size:16px}#name{flex:1 0 60%}#acc{flex:1 1 0}#sort,#when{flex:1 1 40%;min-width:0}button{min-height:40px}
 .phone{display:block}h2{display:none}details{margin-top:0;border-top:1px solid var(--line)}summary{font-size:16px;padding:12px 0;margin:0}details[open]{padding-bottom:12px}
 .scroll{overflow:visible;margin-bottom:14px}table{display:block;min-width:0}thead{display:none}tbody{display:block}
 tr{display:grid;grid-template-columns:38px minmax(0,1fr);border-bottom:1px solid var(--line)}td{display:block;border:0;padding:0}
 td:first-child{padding-top:11px}td:nth-child(n+3){grid-column:2;padding:0 0 10px}td:nth-child(n+3)::before{content:attr(data-from);display:block;font-size:13px;font-weight:600;color:var(--dim)}
 tr:not(.open) td:nth-child(n+3):not([colspan]),tr:not(.open) .extra,td>strong{display:none}td.dim{grid-column:2}td.wait>strong{display:inline}
-.toggle{width:100%;text-align:left;border:0;background:none;padding:9px 0;border-radius:0;display:grid;grid-template-columns:minmax(0,1fr) auto}.toggle b{font-size:16px}.toggle .dim{grid-column:1}.toggle::after{content:"+";grid-area:1/2/3/3;align-self:center;font-size:20px;color:var(--dim);padding:0 4px}.open .toggle::after{content:"\2212"}
+.toggle{width:100%;text-align:left;border:0;background:none;padding:9px 0;border-radius:0;display:grid;grid-template-columns:minmax(0,1fr) auto}.toggle b{font-size:16px}.toggle .dim{grid-column:1}.toggle .lv3{color:var(--hot)}.toggle .lv2{color:var(--up)}.toggle::after{content:"+";grid-area:1/2/3/3;align-self:center;font-size:20px;color:var(--dim);padding:0 4px}.open .toggle::after{content:"\2212"}
 .extra{padding-bottom:8px}#all{width:100%;margin-top:10px}}
 </style>
 <div class="wrap">
   <div class="top"><h1>Horror tracker</h1><a href="/">All trends</a><a href="/connections.html">Trend connections</a><button id="refresh">Refresh</button></div>
   <p class="lead">Monsters blowing up on TikTok, checked against the Roblox games that already exist. The best ideas are popular on TikTok with few people playing a Roblox version.</p>
   <form id="add"><input id="name" maxlength="160" placeholder="Name, other names" aria-label="Monster name, with any other names after commas"><button>Track it</button>
-    <select id="sort" aria-label="Sort by"><option value="gap">Biggest gap first</option><option value="recent">Most recent views first</option><option value="views">Most TikTok views first</option><option value="players">Most Roblox players first</option></select></form>
+    <select id="sort" aria-label="Sort by"><option value="gap">Biggest gap first</option><option value="recent">Hottest on TikTok now first</option><option value="views">Most TikTok views first</option><option value="players">Most Roblox players first</option></select>
+    <select id="when" aria-label="When it trended"><option value="0">Trended any time</option><option value="1">In the past year</option><option value="2">In the past 4 months</option><option value="3">Trending now</option></select></form>
   <p class="dim" id="status" role="status"></p><p class="warn" id="warn"></p>
   <details open><summary>TikTok views against Roblox players</summary><div id="chart"></div></details>
   <h2>Monsters</h2>
-  <div class="scroll"><table><thead><tr><th>Gap</th><th>Monster</th><th>TikTok hashtag</th><th>YouTube, past month</th><th>Roblox right now</th><th>Steam</th></tr></thead><tbody id="rows"></tbody></table><button class="phone" id="all" hidden></button></div>
+  <div class="scroll"><table><thead><tr><th>Gap</th><th>Monster</th><th>When it trended on TikTok</th><th>TikTok hashtag</th><th>YouTube, past month</th><th>Roblox right now</th><th>Steam</th></tr></thead><tbody id="rows"></tbody></table><button class="phone" id="all" hidden></button></div>
   <details open><summary>New names to check</summary>
   <p class="dim">Hashtags from the accounts below that aren't in the monster list. Some won't be monsters.</p>
   <div class="chips" id="new"></div></details>
@@ -60,7 +62,7 @@ tr:not(.open) td:nth-child(n+3):not([colspan]),tr:not(.open) .extra,td>strong{di
   <p class="dim" id="foundnote"></p><div class="chips" id="found"></div>
   <form id="addacc"><input id="acc" maxlength="25" placeholder="@account" aria-label="TikTok account"><button>Add account</button></form></details>
   <details open><summary>How the gap works</summary>
-  <p class="dim" style="max-width:78ch">The gap runs from 0 to 100. It goes up with a monster's total TikTok hashtag views and its recent views (TikTok's top videos from the last 90 days plus YouTube's past month), and down with the number of people playing Roblox games named after it. Names that are also everyday words are marked down by 40%. Games are matched by title, under every name listed for that monster. A game that uses a monster without naming it in the title is missed. To add a name, type the monster, a comma, then the other name. TikTok only shares about 10 top videos per hashtag, so recent views are a minimum. Growth appears after this page has been opened at least 6 hours apart.</p></details>
+  <p class="dim" style="max-width:78ch">The gap runs from 0 to 100. When a monster trended on TikTok counts most (60%): a video counts half as much for every 60 days that pass, so old hits fade out. Total hashtag views count 25% and YouTube's past month 15%. The result then drops as more people play Roblox games named after the monster. A video that names several monsters is split between them. Names that are also everyday words are marked down by 40%. Games are matched by title, under every name listed for that monster. A game that uses a monster without naming it in the title is missed. To add a name, type the monster, a comma, then the other name. TikTok only shares about 10 top videos per hashtag, so a new trend with many smaller videos can be missed until daily growth shows it. Growth compares today's view total with an earlier one and needs at least 6 hours between them.</p></details>
 </div>
 <script>
 const $=id=>document.getElementById(id),LOCAL=["localhost","127.0.0.1"].includes(location.hostname);
@@ -74,27 +76,48 @@ function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 function link(x,u){const a=el("a","",x);if(/^https:\/\//.test(u||""))a.href=u;a.target="_blank";a.rel="noopener noreferrer";return a}
 function btn(x,f,label){const b=el("button","small",x);b.type="button";b.onclick=f;if(label)b.setAttribute("aria-label",label);return b}
 const clamp=x=>Math.max(0,Math.min(1,x)),lg=n=>Math.log10(n+1);
-function measure(d){
-  const cut=Date.now()/1000-90*86400,t=d.tiktok,m={views:t?t.views:null,players:d.roblox?d.roblox.games.reduce((s,g)=>s+g.players,0):null};
-  m.recent=(t?t.videos.filter(v=>v.date>cut).reduce((s,v)=>s+v.plays,0):0)+(d.youtube?d.youtube.views:0);
-  m.gap=m.views==null||m.players==null?null:Math.round(100*(.5*clamp((lg(m.views)-6)/4)+.5*clamp((lg(m.recent)-5)/3))*(1-clamp(lg(m.players)/5))*(d.ambiguous?.6:1));
-  return m}
+const DAYS=86400,dayName=t=>new Date(t*1000).toLocaleDateString("en",{month:"short",year:"numeric"});
+// Every dated TikTok video we know of. A video that names several monsters is split between them.
+function videosOf(r){const all=new Map();for(const v of [...(r.d.tiktok?r.d.tiktok.videos:[]),...(r.vids||[])])all.set(v.url,{...v,share:v.plays/(v.monsters||1)});return [...all.values()].sort((a,b)=>b.date-a.date)}
 function growth(d){
-  if(!d.tiktok)return null;const h=history[d.key]||[],last=h[h.length-1],first=h.find(p=>last[0]-p[0]>=6*3600&&last[0]-p[0]<=8*86400);
-  return first?(last[1]-first[1])/((last[0]-first[0])/86400):null}
+  if(!d.tiktok)return null;const h=history[d.tiktok.tag]||[],last=h[h.length-1];if(!last)return null;
+  const first=h.find(p=>last[0]-p[0]>=.25*DAYS&&last[0]-p[0]<=8*DAYS)||(d.base&&last[0]-d.base[0]>=.25*DAYS&&last[0]-d.base[0]<=60*DAYS?d.base:null);
+  return first?Math.max(0,(last[1]-first[1])/((last[0]-first[0])/DAYS)):null}
+function trend(vs,views,perDay){
+  const now=Date.now()/1000,within=n=>vs.filter(v=>v.date>now-n*DAYS).reduce((s,v)=>s+v.share,0),month=v=>new Date(v.date*1000).getMonth();
+  const best=vs.reduce((a,v)=>!a||v.share>a.share?v:a,null),t={best,season:null};
+  t.recent=Math.max(vs.reduce((s,v)=>s+v.share*.5**((now-v.date)/(60*DAYS)),0),(perDay||0)*14);
+  for(let m=0;m<12&&t.season==null;m++){const hits=vs.filter(v=>(month(v)-m+12)%12<3);if(vs.length>=6&&hits.some(v=>month(v)===m)&&hits.length>=vs.length*.85&&new Set(hits.map(v=>new Date(v.date*1000).getFullYear())).size>=4)t.season=m}
+  t.level=within(30)>=3e6||perDay>=3e5&&perDay*30>=views*.05?3:within(120)>=1e6?2:within(365)>=1e6?1:0;
+  t.label=!best?"No dated videos":["Old trend","Trended this year","Trended recently","Trending now"][t.level];
+  return t}
+function measure(r){
+  const d=r.d,t=d.tiktok,m={views:t?t.views:null,players:d.roblox?d.roblox.games.reduce((s,g)=>s+g.players,0):null,perDay:growth(d)};
+  m.trend=trend(videosOf(r),m.views||0,m.perDay);m.recent=m.trend.recent;
+  const size=clamp((lg(m.views)-6)/4),timing=clamp((lg(m.recent)-5)/2.5),yt=clamp((lg(d.youtube?d.youtube.views:0)-5)/2.5);
+  m.gap=m.views==null||m.players==null?null:Math.round(100*(.25*size+.6*timing+.15*yt)*(1-clamp(lg(m.players)/5))*(d.ambiguous?.6:1));
+  return m}
+function timeline(vs){
+  const ns="http://www.w3.org/2000/svg",W=170,H=34,now=Date.now()/1000,from=Date.UTC(new Date().getFullYear()-4,0)/1000,X=t=>8+(W-18)*clamp((t-from)/(now-from)),s=document.createElementNS(ns,"svg");
+  s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.setAttribute("width",W);s.setAttribute("height",H);s.setAttribute("class","when");s.setAttribute("role","img");s.setAttribute("aria-label","Top videos by date: "+vs.slice(0,10).map(v=>dayName(v.date)+", "+num(v.plays)).join("; "));
+  const add=(t,a,x)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;s.append(e);return e};
+  add("line",{x1:4,x2:W-4,y1:13,y2:13,stroke:"var(--line)"});
+  for(let y=new Date().getFullYear()-4;y<=new Date().getFullYear();y++){const x=X(Date.UTC(y,0)/1000);add("line",{x1:x,x2:x,y1:9,y2:17,stroke:"var(--line)"});if(x<W-16)add("text",{x,y:31,"text-anchor":x<14?"start":"middle"},"\u2019"+String(y).slice(2))}
+  for(const v of [...vs].sort((a,b)=>b.plays-a.plays)){const e=add("circle",{cx:X(v.date),cy:13,r:Math.max(2.5,Math.min(9,Math.sqrt(v.plays/1e6)*1.3)),fill:v.date>now-120*DAYS?"var(--hot)":"var(--bar)",stroke:"var(--bg)","stroke-width":1}),t=document.createElementNS(ns,"title");t.textContent=`${dayName(v.date)}: ${num(v.plays)} views by @${v.by}`;e.append(t)}
+  return s}
 function remember(d,at){
-  if(!d.tiktok||!d.tiktok.views)return;const h=history[d.key]=history[d.key]||[];
-  if(!h.length||at-h[h.length-1][0]>3*3600)h.push([Math.round(at),d.tiktok.views]);
+  if(!d.tiktok||!d.tiktok.views)return;const g=d.tiktok.tag,h=history[g]=history[g]||[];
+  if(!h.length||at-h[h.length-1][0]>3*3600&&d.tiktok.views!==h[h.length-1][1])h.push([Math.round(at),d.tiktok.views]);
   while(h.length>60)h.shift();write("horror.history",history)}
 function room(p){return p<100?["Wide open","open"]:p<2000?["Room for more","open"]:p<20000?["Competitive",""]:["Already big","full"]}
 function rowOf(k){
   const r=rows.get(k),tr=el("tr"),d=r.d;
-  if(!d){const c=el("td","dim",r.error||"Checking…");c.colSpan=5;const n=el("td","wait");n.append(el("strong","",r.name.split(",")[0]));tr.className="open";tr.append(n,c);if(phone.matches){n.style.gridColumn="1/3";c.style.gridColumn="1/3"}return tr}
-  const m=r.m,cells=Array.from({length:6},()=>el("td"));
+  if(!d){const c=el("td","dim",r.error||"Checking…");c.colSpan=6;const n=el("td","wait");n.append(el("strong","",r.name.split(",")[0]));tr.className="open";tr.append(n,c);if(phone.matches){n.style.gridColumn="1/3";c.style.gridColumn="1/3"}return tr}
+  const m=r.m,cells=Array.from({length:7},()=>el("td"));
   cells[0].append(el("div","score num",m.gap==null?"–":m.gap));
-  ["","","TikTok hashtag","YouTube, past month","Roblox right now","Steam"].forEach((t,i)=>cells[i].dataset.from=t);
-  const flip=el("button","toggle phone"),quick=[m.views!=null&&num(m.views)+" TikTok views",m.players!=null&&num(m.players)+" on Roblox"].filter(Boolean).join(" · ");
-  flip.type="button";flip.append(el("b","",d.name),el("span","dim",quick));if(opened.has(k))tr.className="open";flip.setAttribute("aria-expanded",opened.has(k));
+  ["","","TikTok hashtag","YouTube, past month","Roblox right now","Steam","When it trended on TikTok"].forEach((t,i)=>cells[i].dataset.from=t);
+  const flip=el("button","toggle phone"),quick=[m.trend.best&&m.trend.label,m.views!=null&&num(m.views)+" views",m.players!=null&&num(m.players)+" on Roblox"].filter(Boolean).join(" · ");
+  flip.type="button";flip.append(el("b","",d.name),el("span","dim lv"+m.trend.level,quick));if(opened.has(k))tr.className="open";flip.setAttribute("aria-expanded",opened.has(k));
   flip.onclick=()=>{const on=tr.classList.toggle("open");flip.setAttribute("aria-expanded",on);on?opened.add(k):opened.delete(k)};
   const more=el("div","extra");cells[1].append(el("strong","",d.name),flip,more);
   if(d.ambiguous)more.append(el("div","dim","This word has other meanings, so its TikTok views are inflated and its gap is marked down."));
@@ -104,12 +127,16 @@ function rowOf(k){
   more.append(btn("Hide",()=>{mine=mine.filter(n=>key(n)!==k);hidden=[...new Set([...hidden,k,d.key])];write("horror.mine",mine);write("horror.hidden",hidden);rows.delete(k);draw()},"Hide "+d.name));
   const list=(c,xs)=>{if(xs.length){const u=el("ul","items");for(const [t,url,after] of xs){const li=el("li");li.append(link(t,url),after||"");u.append(li)}c.append(u)}};
   if(d.tiktok){cells[2].append(el("div","num",num(m.views)+" views"),el("div","dim",num(d.tiktok.posts)+" posts in #"+d.tiktok.tag));
-    const g=growth(d);if(g!=null)cells[2].append(el("div","tag open","+"+num(Math.max(0,g))+" views a day"));
-    list(cells[2],d.tiktok.videos.slice(0,2).map(v=>[num(v.plays)+" views by @"+v.by,v.url,", "+new Date(v.date*1000).toLocaleDateString("en",{month:"short",day:"numeric",year:"numeric"})]))}else cells[2].textContent="Not loaded";
+}else cells[2].textContent="Not loaded";
+  const vs=videosOf(r),T=m.trend,W=cells[6];
+  W.append(el("div","tag lv"+T.level,T.label));if(m.perDay!=null)W.append(el("div","dim","+"+num(m.perDay)+" views a day"));
+  if(vs.length)W.append(timeline(vs));
+  if(T.season!=null)W.append(el("div","dim","Seasonal: hits land around "+[0,1,2].map(i=>new Date(2024,(T.season+i)%12).toLocaleDateString("en",{month:"short"})).filter((x,i)=>i!==1).join(" to ")));
+  if(T.best)list(W,[...new Map([vs[0],T.best].map(v=>[v.url,v])).values()].map((v,i)=>[(v===T.best?"Biggest: ":"Latest: ")+num(v.plays)+" views",v.url,", "+dayName(v.date)]));
   if(d.youtube){cells[3].append(el("div","num",num(d.youtube.views)+" views"),el("div","dim",d.youtube.count+(d.youtube.count===1?" video":" videos")+" found"));list(cells[3],d.youtube.videos.slice(0,2).map(v=>[v.title,v.url,` (${num(v.views)})`]))}else cells[3].textContent="Not loaded";
   if(d.roblox){const [t,c]=room(m.players);cells[4].append(el("div","num",num(m.players)+" playing"),el("div","tag "+c,t));list(cells[4],d.roblox.games.slice(0,3).map(g=>[g.name,g.url,` (${num(g.players)})`]))}else cells[4].textContent="Not loaded";
   if(d.steam){cells[5].append(el("div","num",d.steam.games.length+(d.steam.games.length===1?" listing":" listings")));list(cells[5],d.steam.games.slice(0,2).map(g=>[g.name,g.url]))}else cells[5].textContent="Not loaded";
-  tr.append(...cells);return tr}
+  tr.append(cells[0],cells[1],W,...cells.slice(2,6));return tr}
 function chart(list){
   const small=phone.matches,W=small?360:1160,H=small?330:400,L=small?40:64,R=small?12:24,T=20,B=48,ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg");s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.setAttribute("role","img");s.setAttribute("aria-label","TikTok hashtag views across, Roblox players up. The table below has the same numbers.");
   const add=(t,a,x)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;s.append(e);return e};
@@ -124,13 +151,14 @@ function chart(list){
     const w=r.d.name.length*7+4;
     for(const [bx,by] of [[x+10,y-8],[x-10-w,y-8],[x-w/2,y-26],[x-w/2,y+10]]){const b=[bx,by,bx+w,by+16];if(bx<L||bx+w>W-R||by<T||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])||ok.some(q=>q!==r&&X(q.m.views)>b[0]-6&&X(q.m.views)<b[2]+6&&Y(q.m.players)>b[1]-4&&Y(q.m.players)<b[3]+4))continue;boxes.push(b);add("text",{x:bx+2,y:by+12,class:"n"},r.d.name);break}
     const hit=add("circle",{cx:x,cy:y,r:15,fill:"transparent"});
-    hit.onmouseenter=()=>{tip.textContent=`${r.d.name}: ${num(r.m.views)} TikTok views, ${num(r.m.players)} playing on Roblox, gap ${r.m.gap}`;tip.hidden=false;const k=$("chart").clientWidth/W;tip.style.left=Math.max(0,Math.min($("chart").clientWidth-260,x*k-60))+"px";tip.style.top=Math.max(0,y*k-46)+"px"};hit.onmouseleave=()=>tip.hidden=true}
+    hit.onmouseenter=()=>{tip.textContent=`${r.d.name}: ${num(r.m.views)} TikTok views, ${num(r.m.players)} playing on Roblox, ${r.m.trend.label.toLowerCase()}, gap ${r.m.gap}`;tip.hidden=false;const k=$("chart").clientWidth/W;tip.style.left=Math.max(0,Math.min($("chart").clientWidth-260,x*k-60))+"px";tip.style.top=Math.max(0,y*k-46)+"px"};hit.onmouseleave=()=>tip.hidden=true}
   $("chart").replaceChildren(s,tip)}
 function draw(){
   const by={gap:r=>r.m.gap??-1,recent:r=>r.m.recent,views:r=>r.m.views??-1,players:r=>r.m.players??-1}[$("sort").value];
-  const all=[...rows.entries()].sort(([,a],[,b])=>(b.d?by(b):-2)-(a.d?by(a):-2));
-  const some=phone.matches&&!every?all.slice(0,10):all;$("rows").replaceChildren(...some.map(([k])=>rowOf(k)));$("all").hidden=some.length===all.length;$("all").textContent=`Show all ${all.length} monsters`;chart(all.map(a=>a[1]));
-  const left=all.filter(([,r])=>!r.d&&!r.error).length;$("status").textContent=left?`Checking ${left} more. TikTok only allows slow lookups, so the first run takes about a minute.`:rows.size?`${rows.size} monsters checked. Numbers refresh every 6 hours, or when you press Refresh.`:"";
+  const level=+$("when").value,all=[...rows.entries()].filter(([,r])=>!r.d||r.m.trend.level>=level).sort(([,a],[,b])=>(b.d?by(b):-2)-(a.d?by(a):-2));
+const some=phone.matches&&!every?all.slice(0,10):all;$("rows").replaceChildren(...some.map(([k])=>rowOf(k)));$("all").hidden=some.length===all.length;$("all").textContent=`Show all ${all.length} monsters`;chart(all.map(a=>a[1]));
+  if(!all.length){const tr=el("tr","open"),td=el("td","wait dim","No monsters match that time range.");td.colSpan=7;td.style.gridColumn="1/3";tr.append(td);$("rows").append(tr)}
+  const left=[...rows.entries()].filter(([,r])=>!r.d&&!r.error).length;$("status").textContent=left?`Checking ${left} more. TikTok only allows slow lookups, so the first run takes about a minute.`:rows.size?`${rows.size} monsters checked. Numbers refresh every 6 hours, or when you press Refresh.`:"";
   $("refresh").disabled=!!left;
   if(!spotted)return;
   const fresh=spotted.names.filter(n=>!n.known&&!rows.has(key(n.name))&&!hidden.includes(key(n.name)));
@@ -143,7 +171,7 @@ async function check(k,force,id){
   const r=rows.get(k);if(!r)return;
   try{const j=await ask({name:r.name},force);if(id!==run||!rows.has(k))return;
     if([...rows].some(([o,x])=>o!==k&&x.d&&x.d.key===j.data.key))rows.delete(k);
-    else{Object.assign(r,{d:j.data,m:measure(j.data),note:j.note,error:null});remember(j.data,j.fetched)}}
+    else{Object.assign(r,{d:j.data,note:j.note,error:null});remember(j.data,j.fetched);r.m=measure(r)}}
   catch(e){if(!r.d)r.error="Didn't load. Press Refresh to try again."}
   if(id===run)draw()}
 async function start(force){
@@ -151,7 +179,8 @@ async function start(force){
   try{const j=await ask({spot:1,...(accounts.length?{accounts:accounts.join(",")}:{})},force);if(id!==run)return;spotted=j.data;$("warn").textContent=j.note}
   catch{if(id!==run)return;$("warn").textContent="Couldn't read TikTok for new names."}
   const s=spotted||{names:[],start:["El Silbón","The Hob"]},next=new Map();
-  for(const [n,by] of [...mine.map(n=>[n]),...s.names.filter(n=>n.known).map(n=>[n.name,n.by]),...s.start.map(n=>[n])]){const k=key(n);if(!next.has(k)&&!hidden.includes(k))next.set(k,{...(rows.get(k)||{}),name:n,by,error:null})}
+  const seen=new Map(s.names.map(n=>[key(n.name),n]));
+  for(const n of [...mine,...s.names.filter(n=>n.known).map(n=>n.name),...s.start]){const k=key(n),hit=seen.get(k);if(!next.has(k)&&!hidden.includes(k)){const r={...(rows.get(k)||{}),name:n,by:hit&&hit.by,vids:hit&&hit.videos,error:null};if(r.d)r.m=measure(r);next.set(k,r)}}
   rows=next;draw();
   const todo=[...rows.keys()];await Promise.all([0,1,2].map(async()=>{while(todo.length&&id===run)await check(todo.shift(),force,id)}))}
 function track(n){n=n.trim();const k=key(n);if(!k)return;hidden=hidden.filter(h=>h!==k);write("horror.hidden",hidden);const at=[...rows].find(([o,r])=>o===k||r.d&&r.d.key===k);
@@ -161,7 +190,7 @@ function follow(a){a=a.trim().replace(/^@/,"").toLowerCase();if(!/^[\w.]{2,24}$/
 $("add").onsubmit=e=>{e.preventDefault();track($("name").value);$("name").value=""};
 $("addacc").onsubmit=e=>{e.preventDefault();follow($("acc").value);$("acc").value=""};
 $("all").onclick=()=>{every=true;draw()};phone.onchange=()=>{fold();draw()};fold();
-$("sort").onchange=draw;$("refresh").onclick=()=>start(true);
+$("sort").onchange=$("when").onchange=draw;$("refresh").onclick=()=>start(true);
 start();
 </script>
 </html>
