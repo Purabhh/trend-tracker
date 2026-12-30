@@ -10,3 +10,6 @@ window-icon.ps1
 *.log
 trendtracker.png
 trendtracker.ico
+scan.py
+mac-setup.sh
+.gitattributes

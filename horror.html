@@ -69,7 +69,8 @@ const $=id=>document.getElementById(id),LOCAL=["localhost","127.0.0.1"].includes
 const num=n=>Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(n);
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let mine=read("horror.mine",[]),hidden=read("horror.hidden",[]),accounts=read("horror.accounts",[]),history=read("horror.history",{});
-let spotted=null,rows=new Map(),run=0,every=false;
+const LIVE=LOCAL?"/live.json":"https://raw.githubusercontent.com/Purabhh/trend-tracker/live/live.json";
+let live=null,spotted=null,rows=new Map(),run=0,every=false;
 const phone=matchMedia("(max-width:700px)"),opened=new Set(),fold=()=>document.querySelectorAll("details").forEach(d=>d.open=!phone.matches);
 const key=s=>s.split(",")[0].normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/^the\s+/,"").replace(/[^\p{L}\p{N}]/gu,"");
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -117,9 +118,10 @@ function rowOf(k){
   cells[0].append(el("div","score num",m.gap==null?"–":m.gap));
   ["","","TikTok hashtags","YouTube, past 3 months","Roblox right now","Steam","When it trended on TikTok"].forEach((t,i)=>cells[i].dataset.from=t);
   const flip=el("button","toggle phone"),quick=[m.trend.best&&m.trend.label,m.views!=null&&num(m.views)+" views",m.players!=null&&num(m.players)+" on Roblox"].filter(Boolean).join(" · ");
-  flip.type="button";flip.append(el("b","",d.name),el("span","dim lv"+m.trend.level,quick));if(opened.has(k))tr.className="open";flip.setAttribute("aria-expanded",opened.has(k));
+  flip.type="button";flip.append(el("b","",d.name+(r.isNew?" (new)":"")),el("span","dim lv"+m.trend.level,quick));if(opened.has(k))tr.className="open";flip.setAttribute("aria-expanded",opened.has(k));
   flip.onclick=()=>{const on=tr.classList.toggle("open");flip.setAttribute("aria-expanded",on);on?opened.add(k):opened.delete(k)};
   const more=el("div","extra");cells[1].append(el("strong","",d.name),flip,more);
+  if(r.isNew)more.append(el("div","warn","Blowing up: "+(r.why||"new this week")));
   if(d.ambiguous)more.append(el("div","dim","This word has other meanings, so its TikTok views are inflated and its gap is marked down."));
   if(r.by&&r.by.length)more.append(el("div","dim","Spotted on @"+r.by.slice(0,2).join(", @")));
   if(d.others&&d.others.length)more.append(el("div","dim","Also searched as: "+d.others.join(", ")));
@@ -159,12 +161,12 @@ function draw(){
   const level=+$("when").value,all=[...rows.entries()].filter(([,r])=>!r.d||r.m.trend.level>=level).sort(([,a],[,b])=>(b.d?by(b):-2)-(a.d?by(a):-2));
 const some=phone.matches&&!every?all.slice(0,10):all;$("rows").replaceChildren(...some.map(([k])=>rowOf(k)));$("all").hidden=some.length===all.length;$("all").textContent=`Show all ${all.length} monsters`;chart(all.map(a=>a[1]));
   if(!all.length){const tr=el("tr","open"),td=el("td","wait dim","No monsters match that time range.");td.colSpan=7;td.style.gridColumn="1/3";tr.append(td);$("rows").append(tr)}
-  const left=[...rows.entries()].filter(([,r])=>!r.d&&!r.error).length;$("status").textContent=left?`Checking ${left} more. TikTok only allows slow lookups, so the first run takes about a minute.`:rows.size?`${rows.size} monsters checked. Numbers refresh every 6 hours, or when you press Refresh.`:"";
+  const left=[...rows.entries()].filter(([,r])=>!r.d&&!r.error).length;$("status").textContent=left?`Checking ${left} more. TikTok only allows slow lookups, so the first run takes about a minute.`:live?`${rows.size} monsters and ${live.accounts.length} accounts, scanned ${ago(live.fetched)}.`:rows.size?`${rows.size} monsters checked. Numbers refresh every 6 hours, or when you press Refresh.`:"";
   $("refresh").disabled=!!left;
   if(!spotted)return;
   const fresh=spotted.names.filter(n=>!n.known&&!rows.has(key(n.name))&&!hidden.includes(key(n.name)));
   $("new").replaceChildren(...(fresh.length?fresh.map(n=>btn(`Track ${n.name} (${num(n.plays)} views)`,()=>track(n.name))):[el("span","dim","Nothing new right now.")]));
-  $("accounts").replaceChildren(...spotted.accounts.map(a=>{const s=el("span");s.append(link("@"+a,"https://www.tiktok.com/@"+a));if(accounts.includes(a))s.append(" ",btn("Remove",()=>{accounts=accounts.filter(x=>x!==a);write("horror.accounts",accounts);start()},"Remove @"+a));return s}));
+  $("accounts").replaceChildren(...spotted.accounts.map(a=>{const s=el("span");s.append(link("@"+a,"https://www.tiktok.com/@"+a));const seen=live&&live.accounts.find(x=>x.name===a);if(seen&&seen.latest)s.append(el("span",seen.quiet?"warn":"dim"," posted "+ago(seen.latest)));if(accounts.includes(a))s.append(" ",btn("Remove",()=>{accounts=accounts.filter(x=>x!==a);write("horror.accounts",accounts);start()},"Remove @"+a));return s}));
   const f=spotted.found.filter(p=>!spotted.accounts.includes(p.name));$("foundnote").textContent=f.length?"Accounts with recent popular videos in the same hashtags. Watch one before adding it, since not all of them make AI stories.":"";
   $("found").replaceChildren(...f.map(p=>{const s=el("span");s.append(link("@"+p.name,p.video),` ${num(p.plays)} views `,btn("Add",()=>follow(p.name),"Add @"+p.name));return s}))}
 async function ask(q,force){const r=await fetch("/api/horror?"+new URLSearchParams({...q,...(force&&LOCAL?{force:1}:{})}));const j=await r.json();if(!r.ok)throw Error(j.error||"Didn't load");return j}
@@ -175,8 +177,21 @@ async function check(k,force,id){
     else{Object.assign(r,{d:j.data,note:j.note,error:null});remember(j.data,j.fetched);r.m=measure(r)}}
   catch(e){if(!r.d)r.error="Didn't load. Press Refresh to try again."}
   if(id===run)draw()}
+const ago=t=>{const m=Math.round((Date.now()/1000-t)/60);return m<60?m+" min ago":m<2880?Math.round(m/60)+" hours ago":Math.round(m/1440)+" days ago"};
+// The scanner's latest results, if it has run in the last day. Only names added on this device need checking here.
+async function fromScan(id){
+  try{const r=await fetch(LIVE+"?t="+Math.floor(Date.now()/3e5));if(!r.ok)return false;live=await r.json()}catch{live=null;return false}
+  if(id!==run)return true;if(Date.now()/1000-live.fetched>DAYS){live=null;return false}
+  spotted={names:live.up.filter(u=>!u.known),accounts:live.accounts.map(a=>a.name),start:[],found:live.found};
+  if(accounts.length)try{const j=await ask({spot:1,only:1,accounts:accounts.join(",")});spotted.accounts=[...new Set([...spotted.accounts,...accounts])];spotted.names=[...spotted.names,...j.data.names.filter(n=>!live.monsters.some(m=>key(m.name)===key(n.name)))]}catch{}
+  if(id!==run)return true;const next=new Map();
+  for(const m of live.monsters){const k=m.data.key;if(hidden.includes(k)||hidden.includes(key(m.name)))continue;const r={name:m.name,d:m.data,note:m.note,by:m.by,vids:m.videos,isNew:m.new,why:(live.up.find(u=>u.name===m.name)||{}).why};remember(m.data,m.fetched);r.m=measure(r);next.set(k,r)}
+  for(const n of mine){const k=key(n);if(!next.has(k)&&!hidden.includes(k))next.set(k,{...(rows.get(k)||{}),name:n,error:null})}
+  rows=next;draw();const todo=[...rows].filter(([,r])=>!r.d).map(([k])=>k);
+  await Promise.all([0,1,2].map(async()=>{while(todo.length&&id===run)await check(todo.shift(),false,id)}));return true}
 async function start(force){
   const id=++run;$("warn").textContent="";if(!rows.size)$("status").textContent="Reading horror accounts and hashtags on TikTok. This takes about 25 seconds.";
+  if(await fromScan(id))return;
   try{const j=await ask({spot:1,...(accounts.length?{accounts:accounts.join(",")}:{})},force);if(id!==run)return;spotted=j.data;$("warn").textContent=j.note}
   catch{if(id!==run)return;$("warn").textContent="Couldn't read TikTok for new names."}
   const s=spotted||{names:[],start:["El Silbón","The Hob"]},next=new Map();

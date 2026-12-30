@@ -17,7 +17,7 @@ def respond(query):
     if "spot" in query:
         extra = sorted({a.lower() for a in query.get("accounts", [""])[0].split(",") if re.fullmatch(r"[\w.]{2,24}", a, re.A)})[:8]
         with LOCK:
-            result = spot(extra, force)
+            result = spot(extra, force, "only" in query and bool(extra))
     else:
         name = query.get("name", [""])[0].strip()
         if len(name) > 160 or not any(key_of(part) for part in name.split(",")):

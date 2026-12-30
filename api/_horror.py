@@ -503,14 +503,14 @@ def lookup(name, force=False):
     return {**result, "data": {**result["data"], "base": BASELINE.get((result["data"]["tiktok"] or {}).get("tag"))}}
 
 
-def spot(extra=(), force=False):
+def spot(extra=(), force=False, only=False):
     """Read recent horror videos and pull out the creature names in their captions and hashtags."""
-    accounts = list(dict.fromkeys([*ACCOUNTS, *extra]))
+    accounts = list(dict.fromkeys([*([] if only else ACCOUNTS), *extra]))
 
     def fetch(old):
         names, people, now = {}, {}, time.time()
         pages = dict((old or {}).get("pages", {}))  # the last good read of each page fills in when TikTok refuses it
-        paths = [*("@" + a for a in accounts), *("tag/" + t for t in TAGS)]
+        paths = [*("@" + a for a in accounts), *("tag/" + t for t in ([] if only else TAGS))]
         again = set()
         for path in paths:  # grows: a page TikTok refuses gets one more try at the end
             try:
@@ -552,6 +552,6 @@ def spot(extra=(), force=False):
                  "found": sorted(people.values(), key=lambda p: -p["plays"])[:12]},
                 f"TikTok didn't let the tracker read {', '.join(failed)} yet. Refresh later to try again." if failed else "")
 
-    name = "spotted_" + hashlib.sha1(",".join(accounts).encode()).hexdigest()[:10]
+    name = ("only_" if only else "spotted_") + hashlib.sha1(",".join(accounts).encode()).hexdigest()[:10]
     result = cached(name, SPOT_HOURS, force, fetch)
     return {**result, "data": {k: v for k, v in result["data"].items() if k != "pages"}}

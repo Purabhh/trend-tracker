@@ -21,6 +21,8 @@ class Handler(handler):
         icon = {"/favicon.ico": "image/x-icon", "/trendtracker.svg": "image/svg+xml"}.get(path)
         if icon:
             return self.reply(200, icon, (HERE / path.lstrip("/")).read_bytes())
+        if path == "/live.json" and (HERE / "data" / "live.json").exists():
+            return self.reply(200, "application/json", (HERE / "data" / "live.json").read_bytes())
         if path == "/api/horror":
             return horror.handler.do_GET(self)
         if path == "/api/trends":
