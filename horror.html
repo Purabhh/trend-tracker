@@ -53,7 +53,7 @@ tr:not(.open) td:nth-child(n+3):not([colspan]),tr:not(.open) .extra,td>strong{di
   <p class="dim" id="status" role="status"></p><p class="warn" id="warn"></p>
   <details open><summary>TikTok views against Roblox players</summary><div id="chart"></div></details>
   <h2>Monsters</h2>
-  <div class="scroll"><table><thead><tr><th>Gap</th><th>Monster</th><th>When it trended on TikTok</th><th>TikTok hashtag</th><th>YouTube, past month</th><th>Roblox right now</th><th>Steam</th></tr></thead><tbody id="rows"></tbody></table><button class="phone" id="all" hidden></button></div>
+  <div class="scroll"><table><thead><tr><th>Gap</th><th>Monster</th><th>When it trended on TikTok</th><th>TikTok hashtags</th><th>YouTube, past 3 months</th><th>Roblox right now</th><th>Steam</th></tr></thead><tbody id="rows"></tbody></table><button class="phone" id="all" hidden></button></div>
   <details open><summary>New names to check</summary>
   <p class="dim">Hashtags from the accounts below that aren't in the monster list. Some won't be monsters.</p>
   <div class="chips" id="new"></div></details>
@@ -62,7 +62,7 @@ tr:not(.open) td:nth-child(n+3):not([colspan]),tr:not(.open) .extra,td>strong{di
   <p class="dim" id="foundnote"></p><div class="chips" id="found"></div>
   <form id="addacc"><input id="acc" maxlength="25" placeholder="@account" aria-label="TikTok account"><button>Add account</button></form></details>
   <details open><summary>How the gap works</summary>
-  <p class="dim" style="max-width:78ch">The gap runs from 0 to 100. When a monster trended on TikTok counts most (60%): a video counts half as much for every 60 days that pass, so old hits fade out. Total hashtag views count 25% and YouTube's past month 15%. The result then drops as more people play Roblox games named after the monster. A video that names several monsters is split between them. Names that are also everyday words are marked down by 40%. Games are matched by title, under every name listed for that monster. A game that uses a monster without naming it in the title is missed. To add a name, type the monster, a comma, then the other name. TikTok only shares about 10 top videos per hashtag, so a new trend with many smaller videos can be missed until daily growth shows it. Growth compares today's view total with an earlier one and needs at least 6 hours between them.</p></details>
+  <p class="dim" style="max-width:78ch">The gap runs from 0 to 100. When a monster trended on TikTok counts most (60%): a video counts half as much for every 60 days that pass, so old hits fade out. Total hashtag views count 25% and YouTube's past 3 months 15%. The result then drops as more people play Roblox games named after the monster. A video that names several monsters is split between them. Names that are also everyday words are marked down by 40%. Games are matched by title, under every name listed for that monster. A game that uses a monster without naming it in the title is missed. To add a name, type the monster, a comma, then the other name. TikTok only shares about 10 top videos per hashtag, so a new trend with many smaller videos can be missed until daily growth shows it. Growth compares today's view total with an earlier one and needs at least 6 hours between them.</p></details>
 </div>
 <script>
 const $=id=>document.getElementById(id),LOCAL=["localhost","127.0.0.1"].includes(location.hostname);
@@ -94,7 +94,7 @@ function trend(vs,views,perDay){
 function measure(r){
   const d=r.d,t=d.tiktok,m={views:t?t.views:null,players:d.roblox?d.roblox.games.reduce((s,g)=>s+g.players,0):null,perDay:growth(d)};
   m.trend=trend(videosOf(r),m.views||0,m.perDay);m.recent=m.trend.recent;
-  const size=clamp((lg(m.views)-6)/4),timing=clamp((lg(m.recent)-5)/2.5),yt=clamp((lg(d.youtube?d.youtube.views:0)-5)/2.5);
+  const size=clamp((lg(m.views)-6)/4),timing=clamp((lg(m.recent)-5)/2.5),yt=clamp((lg(d.youtube?d.youtube.views:0)-5.5)/2.5);
   m.gap=m.views==null||m.players==null?null:Math.round(100*(.25*size+.6*timing+.15*yt)*(1-clamp(lg(m.players)/5))*(d.ambiguous?.6:1));
   return m}
 function timeline(vs){
@@ -115,18 +115,19 @@ function rowOf(k){
   if(!d){const c=el("td","dim",r.error||"Checking…");c.colSpan=6;const n=el("td","wait");n.append(el("strong","",r.name.split(",")[0]));tr.className="open";tr.append(n,c);if(phone.matches){n.style.gridColumn="1/3";c.style.gridColumn="1/3"}return tr}
   const m=r.m,cells=Array.from({length:7},()=>el("td"));
   cells[0].append(el("div","score num",m.gap==null?"–":m.gap));
-  ["","","TikTok hashtag","YouTube, past month","Roblox right now","Steam","When it trended on TikTok"].forEach((t,i)=>cells[i].dataset.from=t);
+  ["","","TikTok hashtags","YouTube, past 3 months","Roblox right now","Steam","When it trended on TikTok"].forEach((t,i)=>cells[i].dataset.from=t);
   const flip=el("button","toggle phone"),quick=[m.trend.best&&m.trend.label,m.views!=null&&num(m.views)+" views",m.players!=null&&num(m.players)+" on Roblox"].filter(Boolean).join(" · ");
   flip.type="button";flip.append(el("b","",d.name),el("span","dim lv"+m.trend.level,quick));if(opened.has(k))tr.className="open";flip.setAttribute("aria-expanded",opened.has(k));
   flip.onclick=()=>{const on=tr.classList.toggle("open");flip.setAttribute("aria-expanded",on);on?opened.add(k):opened.delete(k)};
   const more=el("div","extra");cells[1].append(el("strong","",d.name),flip,more);
   if(d.ambiguous)more.append(el("div","dim","This word has other meanings, so its TikTok views are inflated and its gap is marked down."));
   if(r.by&&r.by.length)more.append(el("div","dim","Spotted on @"+r.by.slice(0,2).join(", @")));
-  if(d.others&&d.others.length)more.append(el("div","dim","Roblox also searched for: "+d.others.join(", ")));
+  if(d.others&&d.others.length)more.append(el("div","dim","Also searched as: "+d.others.join(", ")));
   if(r.note)more.append(el("div","warn",r.note));
   more.append(btn("Hide",()=>{mine=mine.filter(n=>key(n)!==k);hidden=[...new Set([...hidden,k,d.key])];write("horror.mine",mine);write("horror.hidden",hidden);rows.delete(k);draw()},"Hide "+d.name));
   const list=(c,xs)=>{if(xs.length){const u=el("ul","items");for(const [t,url,after] of xs){const li=el("li");li.append(link(t,url),after||"");u.append(li)}c.append(u)}};
   if(d.tiktok){cells[2].append(el("div","num",num(m.views)+" views"),el("div","dim",num(d.tiktok.posts)+" posts in #"+d.tiktok.tag));
+  const also=(d.tiktok.tags||[]).slice(1).filter(t=>t.views>0);if(also.length)cells[2].append(el("div","dim","Also read: "+also.map(t=>`#${t.tag} (${num(t.views)})`).join(", ")));
 }else cells[2].textContent="Not loaded";
   const vs=videosOf(r),T=m.trend,W=cells[6];
   W.append(el("div","tag lv"+T.level,T.label));if(m.perDay!=null)W.append(el("div","dim","+"+num(m.perDay)+" views a day"));

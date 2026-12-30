@@ -122,13 +122,118 @@ Goatman: goat man
 Bigfoot: sasquatch
 Dogman: ~dog man
 Backrooms Entity: bacteria entity
+Serbian Dancing Lady: siberian dancing lady, russian dancing lady, dancing serbian lady, serbian lady, siberian lady, serbian dancing woman, serbian lady dancing, ~dancing lady, ~creepy dancing lady, ~dancing woman
+Smiling Woman: smiling women, the smiling lady, ~smile woman
+Smiling Man: the smiling man
+Evil Nun: valak, the nun valak, ~demon nun, ~scary nun
+Annabelle: annabelle doll
+Pennywise: ~it clown
+Hat Man: hatman, the hat man
+Shadow People: shadow person, ~shadow man
+Sleep Paralysis Demon: ~sleep demon
+Fresno Nightcrawler: fresno nightcrawlers
+Flatwoods Monster: braxton county monster
+Not Deer: the not deer
+Fleshgait: flesh gait
+Rougarou: rugaru, loup garou, ~werewolf
+Pukwudgie: puckwudgie
+Kushtaka: kooshdakhaa
+Qallupilluk: qalupalik
+Mahaha: mahaha demon
+Deer Woman: deer lady
+Boo Hag: boohag
+Ningen: ningen creature
+Rokurokubi: rokuro kubi
+Yuki-onna: yuki onna, ~snow woman
+Nure-onna: nure onna
+Futakuchi-onna: futakuchi, ~two mouthed woman
+Tsuchigumo: tsuchi gumo
+Hitori Kakurenbo: ~one man hide and seek
+Phi Pop: phi pob, pee pob
+Pret: preta, phi pret
+Pichal Peri: pichal pairi, pichal peri witch
+Bhoot: bhootni
+Kapre: kapre giant
+Sigbin: sigben
+Batibat: bangungot
+White Lady: balete drive, ~lady in white, ~woman in white
+Suster Ngesot: ngesot
+Wewe Gombel: wewe
+Kuyang: kuyang ghost
+Orang Minyak: ~oily man
+Madam Koi Koi: madam koikoi, lady koi koi, miss koi koi
+Mami Wata: mamiwata, mami water
+Ninki Nanka: ninkinanka
+Impundulu: ~lightning bird
+Grootslang: groot slang
+Sasabonsam: asanbosam
+Soucouyant: soucriant, soukouyan
+La Diablesse: ladiablesse
+Douen: douens
+Rolling Calf: rollin calf
+Duppy: duppies
+El Sombrerón: sombreron
+La Patasola: patasola
+La Tunda: tunda bruja
+La Mano Peluda: mano peluda, ~hairy hand
+El Duende: duende, duendes
+Pesadeira: pisadeira
+Loira do Banheiro: ~blonde in the bathroom
+Mula Sem Cabeça: mula sem cabeca, ~headless mule
+Ankou: l'ankou
+Nachtkrapp: ~night raven
+Der Grossmann: grossman tall man
+Erlking: erlkonig
+Kikimora: kikimora house spirit
+Likho: likho one eyed
+Poludnitsa: lady midday, ~noon witch, ~noonwraith
+Vodyanoy: vodnik
+Strzyga: strzygi
+Koschei: koschei the deathless, kashchey
+Drekavac: drekavci
+Babaroga: baba roga
+Muma Pădurii: muma padurii
+Karakoncolos: kallikantzaros, kallikantzaroi
+Karabasan: al basti, albasti
+Nasnas: nesnas
+Pazuzu: pazuzu demon
+Lamashtu: lamashtu demon
+Spring-heeled Jack: spring heeled jack
+Black Shuck: barghest, ~hellhound
+Boggart: boggarts
+Bean Nighe: ~washer at the ford
+Cailleach: beira queen of winter
+Sluagh: sluagh sidhe
+Cat Sith: cait sith cat
+Pooka: puca, phooka
+Selkie: selkies
+Tilberi: tilberi iceland
+Eyeless Jack: eyelessjack
+Jeff the Killer: jeffthekiller
+Laughing Jack: laughingjack
+SCP-096: scp096, ~shy guy
+SCP-173: scp173
+Zalgo: zalgo creepypasta
+Boiled One: the boiled one phenomenon, boiled one phenomenon
+Alternates: mandela catalogue, mandela catalog
+Vita Carnis: vitacarnis
+Long Horse: longhorse trevor henderson
+Bridge Worm: bridgeworm
+Country Road Creature: countryroadcreature
+Man From The Window: the man from the window
+Carmen Winstead: carmenwinstead
+Robert the Doll: robert doll
+La Pascualita: pascualita
+Mr. Widemouth: mr widemouth
+Obake: yokai
 """.strip().splitlines())}
 # Hashtags to read when the name itself isn't the right one (#hob is mostly stoves) or people use two.
 HASHTAGS = {"The Hob": ["thehob"], "Nykur": ["nykur", "nokken"], "El Cucuy": ["elcucuy", "cucuy"],
             "El Chupacabra": ["elchupacabra", "chupacabra"], "La Siguanaba": ["lasiguanaba", "siguanaba"],
             "Skinwalker": ["skinwalker", "skinwalkers"], "Aicha Kandicha": ["aichakandicha", "kandicha"]}
-START = ["El Silbón", "The Hob", "Hachishakusama", "La Llorona", "Krampus", "Wendigo", "Skinwalker", "Kuchisake-onna"]
-AMBIGUOUS = {"hob", "rake", "oni", "kappa", "jinn", "ghoul", "cuca", "saci", "okiku", "lamia", "redcap", "banshee", "momo", "mimic"}
+START = ["Serbian Dancing Lady", "El Silbón", "The Hob", "Hachishakusama", "La Llorona", "Krampus", "Wendigo", "Skinwalker", "Kuchisake-onna"]
+AMBIGUOUS = {"hob", "rake", "oni", "kappa", "jinn", "ghoul", "cuca", "saci", "okiku", "lamia", "redcap", "banshee", "momo", "mimic",
+             "obake", "alternates", "pret", "annabelle", "whitelady", "notdeer", "elduende", "duppy", "selkie", "ankou"}
 # Hashtags that describe a video instead of naming a creature.
 GENERIC = re.compile(
     r"horror|scar[ey]|creep|spook|stor(?:y|ies)|historia|legend|leyenda|folk|myth|mitolog|terror|miedo|fyp|foryou|parati|viral"
@@ -151,6 +256,12 @@ try:
 except (OSError, ValueError):
     BASELINE = {}
 
+# The hashtags worth reading for each monster, found by checking every name and related hashtag once.
+try:
+    TAGS_FOR = json.loads((Path(__file__).resolve().parent / "_tags.json").read_text("utf-8"))
+except (OSError, ValueError):
+    TAGS_FOR = {}
+
 _pace, _last = threading.Lock(), [0.0]
 
 
@@ -169,6 +280,21 @@ for _name, _others in MONSTERS.items():
     for _form in [_name, *_others]:
         if _form[0] != "~":
             KNOWN.setdefault(key_of(_form), _name)
+FORMS = [(frozenset(words(f)), n) for n, o in MONSTERS.items() for f in [n, *o] if len(words(f)) > 1]
+
+
+def canonical(name):
+    """The monster someone means, even with the words swapped or one missing ("dancing siberian")."""
+    if key_of(name) in KNOWN:
+        return KNOWN[key_of(name)]
+    typed = frozenset(words(name)) - {"the", "a"}
+    for match in (typed.__eq__, typed.__le__):
+        hits = {n for form, n in FORMS if len(typed) > 1 and match(form)}
+        if len(hits) == 1:
+            return hits.pop()
+    return name
+
+
 SCARY = re.compile(r"horror|scar[ey]|creepy|haunt|nightmare|anomal|ghost|monster|legend|folklore|surviv|escape|terror|miedo|💀|👻|🔪|🩸", re.I)
 
 
@@ -205,23 +331,49 @@ def tiktok_page(path):
     return info, videos
 
 
-def tiktok(name, keys):
-    best, videos = None, {}
-    for tag in HASHTAGS.get(name, [key_of(name)]):
-        info, found = tiktok_page("tag/" + quote(tag))
+def tiktok(name, keys, others=()):
+    """Reads several hashtags per monster. Views come from the biggest one, since the same video sits under many."""
+    known, stop = TAGS_FOR.get(name), time.time() + 40
+    tags = list(known or HASHTAGS.get(name) or name in MONSTERS and [key_of(name)] or dict.fromkeys(key_of(o) for o in [name, *others] if o[0] != "~"))[:5]
+    read, videos, tried, error = [], {}, set(), None
+    while tags:
+        tag = tags.pop(0)
+        if read and time.time() > stop:
+            break
+        try:
+            info, found = tiktok_page("tag/" + quote(tag))
+        except Exception as e:
+            error = e
+            if tag not in tried:  # one more try at the end
+                tried.add(tag)
+                tags.append(tag)
+            continue
         videos.update((v["url"], v) for v in found)
-        one = {"tag": tag, "views": int(info.get("viewCount") or 0), "posts": int(info.get("videoCount") or 0)}
-        if not best or one["views"] > best["views"]:
-            best = one
-    return {**best, "videos": sorted(videos.values(), key=lambda v: -v["date"])}
+        read.append({"tag": tag, "views": int(info.get("viewCount") or 0), "posts": int(info.get("videoCount") or 0)})
+        if not known and len(read) == 1:  # a new name: follow the related hashtags its own videos use
+            seen = {}
+            for v in found:
+                for t in set(re.findall(r"#([^\W_]+)", v["text"].lower())):
+                    if t != tag and any(len(k) > 4 and k in t for k in keys):
+                        seen[t] = seen.get(t, 0) + 1
+            tags += [t for t in sorted(seen, key=lambda t: -seen[t]) if seen[t] > 1 and t not in tags][:2]
+    if not read:
+        raise error or ValueError("No hashtags to read")
+    read.sort(key=lambda r: -r["views"])
+    return {**read[0], "tags": read, "videos": sorted(videos.values(), key=lambda v: -v["date"])}
+
+
+def matcher(name, keys, others):
+    """A test for whether a title is about this monster. Everyday phrases only count in horror-sounding or short titles."""
+    strict, loose = set(keys), {key_of(o[1:]) for o in others if o[0] == "~"}
+    if key_of(name) in AMBIGUOUS:  # "Rake And Roll Eggs" isn't about the Rake
+        strict, loose = strict - {key_of(name)}, loose | {key_of(name)}
+    return lambda title: bool(named_in(title, strict) or named_in(title, loose) and (SCARY.search(title) or len(words(title)) <= 3))
 
 
 def roblox(name, keys, others=()):
     """Every game named after the creature, under any of its names. A game found under two names counts once."""
-    games, loose = {}, {key_of(o[1:]) for o in others if o[0] == "~"}
-    strict = keys | {key_of(o) for o in others if o[0] != "~"}
-    if key_of(name) in AMBIGUOUS:  # "Rake And Roll Eggs" isn't about the Rake
-        strict, loose = strict - {key_of(name)}, loose | {key_of(name)}
+    games, about = {}, matcher(name, keys, others)
     queries = [name, name + " horror", *(o[1:] + " horror" if o[0] == "~" else o for o in others)]
     for query in list({key_of(q): q for q in reversed(queries)}.values())[::-1]:
         url = f"https://apis.roblox.com/search-api/omni-search?searchQuery={quote(query)}&pageType=all&sessionId={uuid.uuid4()}"
@@ -236,37 +388,70 @@ def roblox(name, keys, others=()):
         for group in found.get("searchResults", []):
             for c in group.get("contents", []):
                 title = c.get("name", "")
-                if "playerCount" in c and (
-                        named_in(title, strict) or named_in(title, loose) and (SCARY.search(title) or len(words(title)) <= 3)):
+                if "playerCount" in c and about(title):
                     games[c["universeId"]] = {"name": c["name"], "players": c["playerCount"] or 0,
                                               "url": f"https://www.roblox.com/games/{c['rootPlaceId']}"}
     return {"games": sorted(games.values(), key=lambda g: -g["players"])}
 
 
-def youtube(name, keys):
-    page = get(f"https://www.youtube.com/results?hl=en&gl=US&search_query={quote(name)}&sp=CAMSBAgEEAE%3D").decode("utf-8", "replace")
+AGE = {"s": 0, "m": 0, "h": 0, "d": 1, "w": 7, "mo": 30, "y": 365}
+
+
+def days_ago(text):
+    m = re.search(r"(\d+)\s*(mo|[smhdwy])", text)
+    return int(m[1]) * AGE[m[2]] if m else None
+
+
+def youtube_search(query, only):
+    page = get(f"https://www.youtube.com/results?hl=en&gl=US&search_query={quote(query)}{only}").decode("utf-8", "replace")
     state = re.search(r"var ytInitialData = (\{.*?\});</script>", page, re.S)
     if not state:
         raise ValueError("YouTube sent a page without data")
-    videos, todo = [], [json.loads(state.group(1))]
+    out, todo = [], [json.loads(state.group(1))]
     while todo:
         node = todo.pop()
         if isinstance(node, list):
             todo.extend(node)
         elif isinstance(node, dict):
-            v = node.get("videoRenderer")
+            v, s = node.get("videoRenderer"), node.get("shortsLockupViewModel")
             if v:
-                title = "".join(r["text"] for r in v.get("title", {}).get("runs", []))
-                views = re.sub(r"\D", "", v.get("viewCountText", {}).get("simpleText", ""))
-                if views and named_in(title, keys):
-                    videos.append({"title": title, "views": int(views), "url": "https://www.youtube.com/watch?v=" + v["videoId"],
-                                   "when": v.get("publishedTimeText", {}).get("simpleText", "")})
+                out.append((v["videoId"], "".join(r["text"] for r in v.get("title", {}).get("runs", [])),
+                            re.sub(r"\D", "", v.get("viewCountText", {}).get("simpleText", "")), v.get("publishedTimeText", {}).get("simpleText", "")))
+            elif s:  # Shorts say "7.8M views · 3y ago"
+                about = json.dumps(s.get("overlayMetadata"), ensure_ascii=False)
+                title, m = re.search(r'"primaryText": \{"content": "((?:[^"\\]|\\.)*)"', about), re.search(r'"([\d.,]+)([KMB]?) views?(?: · ([^"]*))?', about)
+                vid = re.search(r'"videoId": "([\w-]{11})"', json.dumps(s))
+                if title and m and vid:
+                    out.append((vid[1], json.loads(f'"{title[1]}"'), int(float(m[1].replace(",", "")) * {"": 1, "K": 1e3, "M": 1e6, "B": 1e9}[m[2]]), m[3] or ""))
             todo.extend(node.values())
-    videos.sort(key=lambda v: -v["views"])
+    return out
+
+
+def youtube(name, keys, others=()):
+    """Videos from the last 3 months under any of the names: most viewed this month, this year, and the top results."""
+    month, year, about = "&sp=CAMSBAgEEAE%3D", "&sp=CAMSBAgFEAE%3D", matcher(name, keys, others)
+    names = [name, *(o for o in others if o[0] != "~")][:4]
+    asks = [(name, month), (name, year), (name, ""), (name + " horror", month), *((n, only) for n in names[1:] for only in (month, ""))]
+    videos, error, read = {}, None, 0
+    with ThreadPoolExecutor(5) as pool:
+        for job in [pool.submit(youtube_search, *ask) for ask in asks]:
+            try:
+                found = job.result()
+                read += 1
+            except Exception as e:
+                error = e
+                continue
+            for vid, title, views, when in found:
+                age = days_ago(when)
+                if views and age is not None and age < 90 and about(title):
+                    videos[vid] = {"title": title, "views": int(views), "when": when, "url": "https://www.youtube.com/watch?v=" + vid}
+    if not read:
+        raise error
+    videos = sorted(videos.values(), key=lambda v: -v["views"])
     return {"views": sum(v["views"] for v in videos), "count": len(videos), "videos": videos[:3]}
 
 
-def steam(name, keys):
+def steam(name, keys, others=()):
     found = json.loads(get(f"https://store.steampowered.com/api/storesearch/?cc=us&l=en&term={quote(name)}"))
     return {"games": [{"name": g["name"], "url": f"https://store.steampowered.com/app/{g['id']}"}
                       for g in found.get("items", []) if named_in(g["name"], keys)]}
@@ -295,7 +480,7 @@ PLATFORMS = {"tiktok": tiktok, "roblox": roblox, "youtube": youtube, "steam": st
 def lookup(name, force=False):
     """`name` can carry extra names after commas: "El Silbon, The Whistler"."""
     name, *extra = [" ".join(part.split()) for part in name.split(",") if key_of(part)][:7]
-    name = KNOWN.get(key_of(name), name)
+    name = canonical(name)
     others = list({key_of(o): o for o in [*reversed(extra), *reversed(MONSTERS.get(name, []))] if key_of(o) != key_of(name)}.values())[::-1]
     keys = {key_of(form) for form in [name, *others] if form[0] != "~"}
 
@@ -303,7 +488,7 @@ def lookup(name, force=False):
         out, failed = {"name": name, "key": key_of(name), "ambiguous": key_of(name) in AMBIGUOUS and name not in HASHTAGS,
                        "others": [o.lstrip("~") for o in others]}, []
         with ThreadPoolExecutor(4) as pool:
-            jobs = {p: pool.submit(f, name, keys, *([others] if p == "roblox" else [])) for p, f in PLATFORMS.items()}
+            jobs = {p: pool.submit(f, name, keys, others) for p, f in PLATFORMS.items()}
         for p, job in jobs.items():
             try:
                 out[p] = job.result()
@@ -313,7 +498,7 @@ def lookup(name, force=False):
                 failed.append({"tiktok": "TikTok", "roblox": "Roblox", "youtube": "YouTube", "steam": "Steam"}[p])
         return out, f"Couldn't check {', '.join(failed)} just now." if failed else ""
 
-    identity = ",".join([key_of(name), *sorted(key_of(o) for o in others)])  # new names mean a new check
+    identity = ",".join(["2", key_of(name), *sorted(key_of(o) for o in others)])  # new names mean a new check
     result = cached(hashlib.sha1(identity.encode()).hexdigest()[:16], LOOKUP_HOURS, force, fetch)
     return {**result, "data": {**result["data"], "base": BASELINE.get((result["data"]["tiktok"] or {}).get("tag"))}}
 
