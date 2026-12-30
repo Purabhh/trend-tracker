@@ -33,13 +33,10 @@
  ],
  "accounts": [
   {
-   "name": "dreadarchives1"
-  },
-  {
    "name": "sana.animations"
   },
   {
-   "name": "alexs.stories_"
+   "name": "dreadarchives1"
   },
   {
    "name": "nightmarespin"
@@ -48,28 +45,58 @@
    "name": "cursed.cells"
   },
   {
-   "name": "darkatlastales"
+   "name": "selterlarang"
   },
   {
-   "name": "midnight.frames.0"
+   "name": "whoisistudio"
+  },
+  {
+   "name": "cursed.fights"
   },
   {
    "name": "curseroulette"
   },
   {
-   "name": "selterlarang"
-  },
-  {
-   "name": "wheelofdread"
+   "name": "stickbaittv"
   },
   {
    "name": "bynighthorror"
   },
   {
-   "name": "psychstoriess"
+   "name": "rules3am"
   },
   {
-   "name": "rules3am"
+   "name": "survive.it1"
+  },
+  {
+   "name": "urdumblol__"
+  },
+  {
+   "name": "wheelofdread"
+  },
+  {
+   "name": "spintilldawn"
+  },
+  {
+   "name": "alexs.stories_"
+  },
+  {
+   "name": "folklorefears"
+  },
+  {
+   "name": "cursedbirthmonth"
+  },
+  {
+   "name": "lumotoldmika"
+  },
+  {
+   "name": "scary_tailsaround"
+  },
+  {
+   "name": "lilkevin_horror"
+  },
+  {
+   "name": "feraloutpost"
   }
  ],
  "tags": [
@@ -81,6 +108,8 @@
   "inthistown",
   "aihorror",
   "creepypasta",
-  "urbanlegend"
+  "urbanlegend",
+  "saviorvsnightmare",
+  "monsterbattle"
  ]
 }

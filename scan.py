@@ -33,18 +33,28 @@ def load(path, default):
 
 
 def read_pages(paths, old):
-    """{path: videos}. A page TikTok refuses is tried again at the end, then falls back to the last good read."""
+    """{path: videos}. TikTok allows few account pages in a row, so refusals mean a rest and another try.
+    A page still refused after four rounds falls back to the last good read."""
     pages, left = {}, list(paths)
-    for attempt in range(2):
-        failed = []
+    for attempt in range(4):
+        failed, row = [], 0
         for path in left:
             try:
                 pages[path] = h.tiktok_page(path)[1]
+                row = 0
             except Exception as e:
                 failed.append(path)
+                row += 1
                 log("refused", path, e)
-                time.sleep(4)
+            time.sleep(4 if path[0] == "@" else .5)
+            if row == 3:
+                time.sleep(45)
+                row = 0
         left = failed
+        if not left:
+            break
+        if attempt < 3:
+            time.sleep(45)
     for path in left:
         if path in old:
             pages[path] = old[path]
