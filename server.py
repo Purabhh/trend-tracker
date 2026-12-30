@@ -15,14 +15,14 @@ PORT = 8765
 class Handler(handler):
     def do_GET(self):
         path = urlparse(self.path).path
-        page = {"/": "index.html", "/connections.html": "connections.html", "/horror.html": "horror.html"}.get(path)
+        page = {"/": "index.html", "/connections.html": "connections.html", "/horror.html": "horror.html", "/money.html": "money.html"}.get(path)
         if page:
             return self.reply(200, "text/html; charset=utf-8", (HERE / page).read_bytes())
         icon = {"/favicon.ico": "image/x-icon", "/trendtracker.svg": "image/svg+xml"}.get(path)
         if icon:
             return self.reply(200, icon, (HERE / path.lstrip("/")).read_bytes())
-        if path == "/live.json" and (HERE / "data" / "live.json").exists():
-            return self.reply(200, "application/json", (HERE / "data" / "live.json").read_bytes())
+        if path in ("/live.json", "/money.json") and (HERE / "data" / path[1:]).exists():
+            return self.reply(200, "application/json", (HERE / "data" / path[1:]).read_bytes())
         if path == "/api/horror":
             return horror.handler.do_GET(self)
         if path == "/api/trends":

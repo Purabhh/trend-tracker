@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/trendtracker.svg" type="image/svg+xml">
+<title>Roblox money</title>
+<style>
+:root{--bg:#e9edf0;--card:#fbfcfd;--ink:#17212b;--dim:#566572;--line:#cbd4db;--hot:#cf3f1d;--up:#13734a;--bar:#8796a3;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#121a21;--card:#1a242d;--ink:#e6edf2;--dim:#9aabb8;--line:#2f3d49;--hot:#ff7a55;--up:#57c990;--bar:#7b8d9b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+h1,h2,summary,.cash{font-family:Bahnschrift,"Segoe UI",sans-serif}
+.wrap{max-width:1240px;margin:auto;padding:22px 24px 40px}
+.top,.pick{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+h1{font-size:26px;margin:0 auto 0 0}h2{font-size:19px;margin:30px 0 4px}
+a{color:inherit}input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 11px}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.pick{margin:18px 0 6px;gap:8px}
+.dim{color:var(--dim);font-size:13px}.warn{color:var(--hot)}.lead{color:var(--dim);max-width:78ch;margin:12px 0 0}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--dim);border-bottom:2px solid var(--ink);padding:6px 14px 6px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:11px 14px 11px 0;vertical-align:top;overflow-wrap:anywhere}
+.num,.cash{font-variant-numeric:tabular-nums}.cash{font-size:20px;font-weight:600;white-space:nowrap}
+#games td:first-child{width:150px}#games td:nth-child(2){width:28%}#games td:nth-child(3){width:165px}#games td:nth-child(4){width:215px}#games td>a{font-weight:600;font-size:16px}
+.up{color:var(--up)}.down{color:var(--hot)}
+#kinds{max-width:820px}#kinds td{padding:7px 14px 7px 0}.share{display:flex;align-items:center;gap:8px}.share i{height:10px;border-radius:0 4px 4px 0;background:var(--hot);min-width:1px}
+details{margin-top:30px}summary{cursor:pointer;font-weight:600;font-size:19px}
+#all[hidden]{display:none}#all{margin-top:12px}
+.phone{display:none}
+@media(max-width:700px){
+.wrap{padding:12px 14px 30px}h1{font-size:21px;flex:1 0 100%}.top{gap:6px 14px}.top>a{font-size:14px;padding:4px 0}.lead{display:none}
+.pick{margin:10px 0 4px}select,input{font-size:16px;flex:1 1 40%;min-width:0}#q{flex:1 0 100%}h2{font-size:16px;margin-top:20px}
+.wide{display:none}.phone{display:inline}
+#games,#games tbody{display:block}#games thead{display:none}
+#games tr{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 10px;border-bottom:1px solid var(--line);padding:10px 0}
+#games td{display:block;border:0;padding:0;width:auto!important}#games td:nth-child(n+3){grid-column:2;margin-top:4px}
+#games tr:not(.open) td:nth-child(n+3){display:none}.cash{font-size:17px}#games td>a{font-size:15px}
+.more{padding:2px 9px;font-size:13px;min-height:32px;margin-top:6px}#games td[data-t]::before{content:attr(data-t);font-size:13px;font-weight:600;color:var(--dim);display:block}
+#kinds th,#kinds td{padding-right:8px;font-size:13px}.share i{display:none}
+#all{width:100%;min-height:42px}details{margin-top:18px}summary{font-size:16px}}
+</style>
+<div class="wrap">
+  <div class="top"><h1>Roblox money</h1><a href="/">All trends</a><a href="/horror.html">Horror tracker</a><a href="/connections.html">Trend connections</a></div>
+  <p class="lead">Estimated earnings of Roblox games, after Roblox takes its cut. Sales are private, so every dollar figure here is a range, not a fact.</p>
+  <div class="pick">
+    <input id="q" type="search" placeholder="Search games" aria-label="Search games">
+    <select id="kind" aria-label="Which games"><option value="horror">Horror games</option><option value="">All games</option></select>
+    <select id="age" aria-label="When it was made"><option value="31">Made in the past month</option><option value="92">Made in the past 3 months</option><option value="183" selected>Made in the past 6 months</option><option value="365">Made in the past year</option><option value="99999">Made any time</option></select>
+    <select id="sort" aria-label="Sort by"><option value="money">Most money a day first</option><option value="total">Most money so far first</option><option value="playing">Most players first</option><option value="made">Newest first</option></select>
+  </div>
+  <p class="dim" id="status" role="status">Loading…</p>
+  <h2>Games</h2>
+  <table id="games"><thead><tr><th>Money a day</th><th>Game</th><th>Money so far</th><th>Players</th><th>What it sells</th></tr></thead><tbody></tbody></table>
+  <button id="all" hidden></button>
+  <h2 id="kindhead"></h2>
+  <p class="dim" id="kindnote"></p>
+  <table id="kinds"><thead><tr><th>Type</th><th>Games</th><th>On the earning list</th><th>Middle earner, a day</th></tr></thead><tbody></tbody></table>
+  <details><summary>How the money is worked out</summary>
+  <div class="dim" style="max-width:78ch"><p>Roblox publishes a list of games in order of Robux spent over the past 7 days. It also says what its creators were paid in the year to June 2026: the top 10 averaged $65.7 million, the top 100 $10.8 million and the top 1,000 $1.4 million. Matching the two gives a dollar figure for each place on the list. The real figure is likely between half and double that, because one creator can own several games.</p>
+  <p>A game that isn't on the list earns less than the last game on it, or has too few daily players to qualify. Its range comes from its visits, at $3 to $15 for every 1,000, and never goes above double the last game on the list.</p>
+  <p>Money so far takes today's pace and spreads it over all the visits a game has had. It is only shown for games under a year old. A big launch or a sudden drop makes it less accurate.</p>
+  <p>All figures are the developer's share, before tax, ads and paying a team. A game counts as horror when its title says so, it is named after a monster, or Roblox rates it as having fear in it.</p></div></details>
+</div>
+<script>
+const $=id=>document.getElementById(id),LOCAL=["localhost","127.0.0.1"].includes(location.hostname),DAY=86400;
+const num=n=>Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(n);
+// Two figures at most: the estimates aren't precise enough for more.
+const cash=n=>"$"+Intl.NumberFormat("en",{notation:"compact",maximumSignificantDigits:2}).format(n),range=m=>cash(m[0])+" to "+cash(m[1]),mid=m=>m?Math.sqrt(m[0]*m[1]):-1;
+const phone=matchMedia("(max-width:700px)"),opened=new Set();let data=null,every=false;
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const ago=t=>{const m=Math.round((Date.now()/1000-t)/60);return m<60?m+" min ago":m<2880?Math.round(m/60)+" hours ago":Math.round(m/1440)+" days ago"};
+const old=g=>{const d=Math.max(0,Math.round((data.fetched-g.made)/DAY));return d<1?"made today":d<60?d+(d===1?" day old":" days old"):d<730?Math.round(d/30.4)+" months old":Math.floor(d/365)+" years old"};
+const type=g=>g.sub||g.genre,place=g=>g.rank?`#${g.rank} on the earning list`:"Not on the earning list";
+function row(g){
+  const tr=el("tr",opened.has(g.id)?"open":""),c=Array.from({length:5},()=>el("td"));
+  if(g.money)c[0].append(el("div","cash",cash(mid(g.money))),el("div","dim num",range(g.money)));else c[0].append(el("div","cash","–"),el("div","dim","Not enough history yet"));
+  const a=el("a","",g.name);a.href=g.url;a.target="_blank";a.rel="noopener noreferrer";
+  c[1].append(a,el("div","dim",`${type(g)}, ${old(g)}, by ${g.by}`),el("div","dim",place(g)));
+  const b=el("button","more phone",opened.has(g.id)?"Less":"More");b.type="button";b.setAttribute("aria-expanded",opened.has(g.id));b.setAttribute("aria-label","Details for "+g.name);
+  b.onclick=()=>{const on=tr.classList.toggle("open");b.textContent=on?"Less":"More";b.setAttribute("aria-expanded",on);on?opened.add(g.id):opened.delete(g.id)};c[1].append(b);
+  c[2].dataset.t="Money so far";c[3].dataset.t="Players";c[4].dataset.t="What it sells";
+  if(g.total)c[2].append(el("div","num","About "+cash(mid(g.total))),el("div","dim num",range(g.total)));else c[2].append(el("div","dim",data.fetched-g.made>365*DAY?"Only shown for games under a year old":"Not enough history yet"));
+  c[3].append(el("div","num",num(g.playing)+" playing"));
+  if(g.week>20){const d=g.playing/g.week-1;c[3].append(el("div",d>.15?"up":d<-.15?"down":"dim",Math.abs(d)<=.15?"Steady since last week":`${d>0?"Up":"Down"} ${Math.abs(Math.round(d*100))}% since last week`))}
+  c[3].append(el("div","dim num",num(g.visits)+" visits in total"));
+  if(g.perDay)c[3].append(el("div","dim num",`${num(g.perDay)} visits a day${g.how==="day"?"":g.how==="hours"?", from the last few hours":" on average"}`));
+  const s=g.sells;
+  if(s&&s.passes+s.items){c[4].append(el("div","",`${s.passes} passes, ${s.items>=100?"100+":s.items} one-off items`),el("div","dim",`Middle price ${s.mid} Robux, highest ${s.top.toLocaleString("en")}`));if(s.names.length)c[4].append(el("div","dim","Top passes: "+s.names.map(n=>`${n[0]} (${n[1].toLocaleString("en")})`).join(", ")))}
+  else c[4].append(el("div","dim",s?"Nothing for sale":"Not checked"));
+  if(g.cost)c[4].append(el("div","dim",`Costs ${g.cost} Robux to play`));
+  tr.append(...c);return tr}
+function draw(){
+  if(!data)return;const days=+$("age").value,q=$("q").value.trim().toLowerCase();
+  const base=data.games.filter(g=>data.fetched-g.made<=days*DAY),pool=base.filter(g=>!$("kind").value||g.horror);
+  const by={money:g=>mid(g.money),total:g=>mid(g.total),playing:g=>g.playing,made:g=>g.made}[$("sort").value];
+  const list=pool.filter(g=>!q||(g.name+" "+g.by).toLowerCase().includes(q)).sort((a,b)=>by(b)-by(a)||b.playing-a.playing);
+  const some=every||q?list:list.slice(0,phone.matches?12:25);
+  $("games").tBodies[0].replaceChildren(...some.map(row));$("all").hidden=some.length===list.length;$("all").textContent=`Show all ${list.length} games`;
+  $("status").textContent=`${list.length} ${list.length===1?"game":"games"}. Updated ${ago(data.fetched)}.`+(data.fetched-data.since<2*DAY?" Daily numbers only just started, so visits a day will get more accurate over the next few days.":"");
+  if(!list.length){const tr=el("tr"),td=el("td","dim","No games match that.");td.colSpan=5;td.style.gridColumn="1/3";tr.append(td);$("games").tBodies[0].append(tr)}
+  const horror=!!$("kind").value,groups=new Map(),put=(k,g)=>{groups.has(k)||groups.set(k,[]);groups.get(k).push(g)};
+  for(const g of pool)if(g.chart)put(type(g),g);
+  $("kindhead").textContent=horror?"Which types of horror game make money":"Which types of game make money";
+  $("kindnote").textContent="Out of the games on Roblox's popular and trending lists, how many are also on its earning list. Most new games never get that popular, so the odds for a brand new game are much lower. Types with fewer than 4 games are left out.";
+  const line=(k,gs)=>{const on=gs.filter(g=>g.rank),m=on.map(g=>mid(g.money)).sort((a,b)=>a-b),share=on.length/gs.length,tr=el("tr"),w=el("div","share num");const i=el("i");i.style.width=Math.round(share*160)+"px";w.append(i,`${on.length} (${Math.round(share*100)}%)`);
+    const c=[el("td","",k),el("td","num",gs.length),el("td"),el("td","num",m.length?cash(m[Math.floor(m.length/2)]):"–")];c[2].append(w);tr.append(...c);return[share,m.length,tr]};
+  $("kinds").tBodies[0].replaceChildren(...[...groups].filter(([,g])=>g.length>=4).map(([k,g])=>line(k,g)).sort((a,b)=>b[0]-a[0]||b[1]-a[1]).map(x=>x[2]))}
+$("q").oninput=draw;for(const k of ["kind","age","sort"])$(k).onchange=()=>{every=false;draw()};$("all").onclick=()=>{every=true;draw()};phone.onchange=draw;
+fetch((LOCAL?"/money.json":"https://raw.githubusercontent.com/Purabhh/trend-tracker/money/money.json")+"?t="+Math.floor(Date.now()/3e5)).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{data=d;draw()}).catch(()=>$("status").textContent="Couldn't load the numbers. Reload the page to try again.");
+</script>
+</html>

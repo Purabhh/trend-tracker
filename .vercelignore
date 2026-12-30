@@ -11,5 +11,7 @@ window-icon.ps1
 trendtracker.png
 trendtracker.ico
 scan.py
+money.py
+.github
 mac-setup.sh
 .gitattributes
