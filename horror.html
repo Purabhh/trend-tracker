@@ -62,7 +62,7 @@ tr:not(.open) td:nth-child(n+3):not([colspan]),tr:not(.open) .extra,td>strong{di
   <p class="dim" id="foundnote"></p><div class="chips" id="found"></div>
   <form id="addacc"><input id="acc" maxlength="25" placeholder="@account" aria-label="TikTok account"><button>Add account</button></form></details>
   <details open><summary>How the gap works</summary>
-  <p class="dim" style="max-width:78ch">The gap runs from 0 to 100. When a monster trended on TikTok counts most (60%): a video counts half as much for every 60 days that pass, so old hits fade out. Total hashtag views count 25% and YouTube's past 3 months 15%. The result then drops as more people play Roblox games named after the monster. A video that names several monsters is split between them. Names that are also everyday words are marked down by 40%. Games are matched by title, under every name listed for that monster. A game that uses a monster without naming it in the title is missed. To add a name, type the monster, a comma, then the other name. TikTok only shares about 10 top videos per hashtag, so a new trend with many smaller videos can be missed until daily growth shows it. Growth compares today's view total with an earlier one and needs at least 6 hours between them.</p></details>
+  <p class="dim" style="max-width:78ch">The gap runs from 0 to 100, and recent TikTok views decide most of it. A video counts half as much for every 60 days that pass. Recent views are 60% of the score, total hashtag views 25% and YouTube's past 3 months 15%. A monster with no recent hits then loses up to 70%, unless its hashtag is growing much faster than old hashtags normally do. The result then drops as more people play Roblox games named after the monster. A video that names several monsters is split between them. Names that are also everyday words are marked down by 40%. Games are matched by title, under every name listed for that monster. A game that uses a monster without naming it in the title is missed. To add a name, type the monster, a comma, then the other name. TikTok only shares about 10 top videos per hashtag, so a new trend with many smaller videos can be missed until daily growth shows it. Growth compares today's view total with an earlier one and needs at least 6 hours between them.</p></details>
 </div>
 <script>
 const $=id=>document.getElementById(id),LOCAL=["localhost","127.0.0.1"].includes(location.hostname);
@@ -87,6 +87,9 @@ function growth(d){
 function trend(vs,views,perDay){
   const now=Date.now()/1000,within=n=>vs.filter(v=>v.date>now-n*DAYS).reduce((s,v)=>s+v.share,0),month=v=>new Date(v.date*1000).getMonth();
   const best=vs.reduce((a,v)=>!a||v.share>a.share?v:a,null),t={best,season:null};
+  // 0 to 1: recent hit videos, or a hashtag gaining well over the 3% a month that old ones pick up anyway.
+  t.fresh=Math.max(clamp((lg(vs.reduce((s,v)=>s+v.share*.5**((now-v.date)/(60*DAYS)),0))-5)/2),views?clamp(((perDay||0)*30/views-.03)/.12):0);
+  t.month=Math.max(within(30),(perDay||0)*30);
   t.recent=Math.max(vs.reduce((s,v)=>s+v.share*.5**((now-v.date)/(60*DAYS)),0),(perDay||0)*14);
   for(let m=0;m<12&&t.season==null;m++){const hits=vs.filter(v=>(month(v)-m+12)%12<3);if(vs.length>=6&&hits.some(v=>month(v)===m)&&hits.length>=vs.length*.85&&new Set(hits.map(v=>new Date(v.date*1000).getFullYear())).size>=4)t.season=m}
   t.level=within(30)>=3e6||perDay>=3e5&&perDay*30>=views*.05?3:within(120)>=1e6?2:within(365)>=1e6?1:0;
@@ -96,7 +99,7 @@ function measure(r){
   const d=r.d,t=d.tiktok,m={views:t?t.views:null,players:d.roblox?d.roblox.games.reduce((s,g)=>s+g.players,0):null,perDay:growth(d)};
   m.trend=trend(videosOf(r),m.views||0,m.perDay);m.recent=m.trend.recent;
   const size=clamp((lg(m.views)-6)/4),timing=clamp((lg(m.recent)-5)/2.5),yt=clamp((lg(d.youtube?d.youtube.views:0)-5.5)/2.5);
-  m.gap=m.views==null||m.players==null?null:Math.round(100*(.25*size+.6*timing+.15*yt)*(1-clamp(lg(m.players)/5))*(d.ambiguous?.6:1));
+  m.gap=m.views==null||m.players==null?null:Math.round(100*(.25*size+.6*timing+.15*yt)*(1-clamp(lg(m.players)/5))*(.3+.7*m.trend.fresh)*(d.ambiguous?.6:1));
   return m}
 function timeline(vs){
   const ns="http://www.w3.org/2000/svg",W=170,H=34,now=Date.now()/1000,from=Date.UTC(new Date().getFullYear()-4,0)/1000,X=t=>8+(W-18)*clamp((t-from)/(now-from)),s=document.createElementNS(ns,"svg");
@@ -117,7 +120,7 @@ function rowOf(k){
   const m=r.m,cells=Array.from({length:7},()=>el("td"));
   cells[0].append(el("div","score num",m.gap==null?"–":m.gap));
   ["","","TikTok hashtags","YouTube, past 3 months","Roblox right now","Steam","When it trended on TikTok"].forEach((t,i)=>cells[i].dataset.from=t);
-  const flip=el("button","toggle phone"),quick=[m.trend.best&&m.trend.label,m.views!=null&&num(m.views)+" views",m.players!=null&&num(m.players)+" on Roblox"].filter(Boolean).join(" · ");
+  const flip=el("button","toggle phone"),quick=[m.trend.best&&m.trend.label,m.views!=null&&(m.perDay!=null?"+"+num(m.perDay)+" views a day":num(m.trend.month)+" views this month"),m.players!=null&&num(m.players)+" on Roblox"].filter(Boolean).join(" · ");
   flip.type="button";flip.append(el("b","",d.name+(r.isNew?" (new)":"")),el("span","dim lv"+m.trend.level,quick));if(opened.has(k))tr.className="open";flip.setAttribute("aria-expanded",opened.has(k));
   flip.onclick=()=>{const on=tr.classList.toggle("open");flip.setAttribute("aria-expanded",on);on?opened.add(k):opened.delete(k)};
   const more=el("div","extra");cells[1].append(el("strong","",d.name),flip,more);
@@ -154,7 +157,7 @@ function chart(list){
     const w=r.d.name.length*7+4;
     for(const [bx,by] of [[x+10,y-8],[x-10-w,y-8],[x-w/2,y-26],[x-w/2,y+10]]){const b=[bx,by,bx+w,by+16];if(bx<L||bx+w>W-R||by<T||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])||ok.some(q=>q!==r&&X(q.m.views)>b[0]-6&&X(q.m.views)<b[2]+6&&Y(q.m.players)>b[1]-4&&Y(q.m.players)<b[3]+4))continue;boxes.push(b);add("text",{x:bx+2,y:by+12,class:"n"},r.d.name);break}
     const hit=add("circle",{cx:x,cy:y,r:15,fill:"transparent"});
-    hit.onmouseenter=()=>{tip.textContent=`${r.d.name}: ${num(r.m.views)} TikTok views, ${num(r.m.players)} playing on Roblox, ${r.m.trend.label.toLowerCase()}, gap ${r.m.gap}`;tip.hidden=false;const k=$("chart").clientWidth/W;tip.style.left=Math.max(0,Math.min($("chart").clientWidth-260,x*k-60))+"px";tip.style.top=Math.max(0,y*k-46)+"px"};hit.onmouseleave=()=>tip.hidden=true}
+    hit.onmouseenter=()=>{tip.textContent=`${r.d.name}: ${num(r.m.views)} TikTok views, ${num(r.m.players)} playing on Roblox, ${r.m.trend.label.toLowerCase()}, about ${num(r.m.trend.month)} views this month, gap ${r.m.gap}`;tip.hidden=false;const k=$("chart").clientWidth/W;tip.style.left=Math.max(0,Math.min($("chart").clientWidth-260,x*k-60))+"px";tip.style.top=Math.max(0,y*k-46)+"px"};hit.onmouseleave=()=>tip.hidden=true}
   $("chart").replaceChildren(s,tip)}
 function draw(){
   const by={gap:r=>r.m.gap??-1,recent:r=>r.m.recent,views:r=>r.m.views??-1,players:r=>r.m.players??-1}[$("sort").value];

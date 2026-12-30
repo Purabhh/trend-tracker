@@ -20,13 +20,13 @@ The Hob: hobb
 Hachishakusama: hasshakusama, hachishaku sama, hachishaku, eight feet tall, 8 feet tall, ~eight foot tall woman, ~tall lady, 八尺様
 La Llorona: llorona, ~weeping woman, ~crying woman, ~wailing woman
 Krampus: krampusnacht
-Wendigo: windigo, wendigoon
+Wendigo: windigo
 Skinwalker: skin walker, skinwalkers, yee naaldlooshii
 Nykur: nokken, nøkken, nökken, nykk, nixie, ~water horse
 Kuchisake-onna: kuchisake, slit mouthed woman, slit mouth woman, ~slit mouth
 Teke Teke: teketeke, tek tek
 Pocong: pochong
-Kuntilanak: pontianak, kunti, matianak
+Kuntilanak: ~pontianak, matianak, kuntilanak merah, mbak kunti
 Aswang: asuwang
 Manananggal: mananangal, mananggal
 Tikbalang: tigbalang
@@ -64,7 +64,7 @@ Hanako-san: hanako, toire no hanako, ~toilet ghost
 Okiku: okiku doll
 Kunekune: kune kune
 Kisaragi Station: kisaragi
-Grim Reaper: santa muerte, ~the reaper, ~reaper
+Grim Reaper: ~the reaper, ~reaper
 Huldra: hulder, huldufolk
 Aka Manto: akamanto, ~red cape, ~red paper blue paper
 Jiangshi: jiang shi, hopping vampire, chinese vampire
@@ -97,7 +97,7 @@ Perchta: frau perchta
 Yule Cat: jolakotturinn
 La Sayona: sayona
 Madremonte: madre monte
-Dullahan: ~headless horseman
+Dullahan: headless horseman
 Aicha Kandicha: kandicha, aisha kandisha, aicha kandisha, qandisha
 Abu Fanous: abu fanoos
 Umm Al Duwais: um al duwais
@@ -233,7 +233,7 @@ HASHTAGS = {"The Hob": ["thehob"], "Nykur": ["nykur", "nokken"], "El Cucuy": ["e
             "Skinwalker": ["skinwalker", "skinwalkers"], "Aicha Kandicha": ["aichakandicha", "kandicha"]}
 START = ["Serbian Dancing Lady", "El Silbón", "The Hob", "Hachishakusama", "La Llorona", "Krampus", "Wendigo", "Skinwalker", "Kuchisake-onna"]
 AMBIGUOUS = {"hob", "rake", "oni", "kappa", "jinn", "ghoul", "cuca", "saci", "okiku", "lamia", "redcap", "banshee", "momo", "mimic",
-             "obake", "alternates", "pret", "annabelle", "whitelady", "notdeer", "elduende", "duppy", "selkie", "ankou"}
+             "obake", "alternates", "pret", "annabelle", "whitelady", "notdeer", "elduende", "kunekune", "babayaga", "duppy", "selkie", "ankou"}
 # Hashtags that describe a video instead of naming a creature.
 GENERIC = re.compile(
     r"horror|scar[ey]|creep|spook|stor(?:y|ies)|historia|legend|leyenda|folk|myth|mitolog|terror|miedo|fyp|foryou|parati|viral"
