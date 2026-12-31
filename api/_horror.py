@@ -240,7 +240,7 @@ GENERIC = re.compile(
     r"|trend|tok$|tiktok|movie|film|cinema|short|animat|cartoon|art$|edit|capcut|sora|^ai|ai$|aigenerated|artificial|video|game"
     r"|roblox|survival|survive|night|dark|halloween|christmas|ghost|haunt|paranormal|supernatural|monster|creature|cryptid"
     r"|demon|mystery|truecrime|crime|killer|fiction|narrat|podcast|book|fantasy|lore$|scream|death|dead|blood|uncanny|curse"
-    r"|nightmare|explore|fact|history|culture|animal|funny|comedy|meme|prank|pov|life|fear|liminal|analog|footage|escape")
+    r"|nightmare|explore|fact|history|culture|animal|funny|comedy|meme|prank|pov|life|fear|liminal|analog|footage|escape|inthistown")
 PLACES = set("""africa ghana nigeria kenya egypt morocco southafrica america usa canada mexico brazil brasil colombia venezuela peru
 argentina chile ecuador bolivia honduras guatemala spain espana portugal france germany italy greece russia ukraine poland romania
 iceland norway norwegian sweden finland denmark uk england scotland scottish ireland irish wales japan japanese korea korean china
