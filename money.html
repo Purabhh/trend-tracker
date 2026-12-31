@@ -42,11 +42,11 @@ details{margin-top:30px}summary{cursor:pointer;font-weight:600;font-size:19px}
 </style>
 <div class="wrap">
   <div class="top"><h1>Roblox money</h1><a href="/">All trends</a><a href="/steam.html">Steam money</a><a href="/horror.html">Horror tracker</a><a href="/connections.html">Trend connections</a></div>
-  <p class="lead">Estimated earnings of Roblox games, after Roblox takes its cut. Sales are private, so every dollar figure here is a range, not a fact.</p>
+  <p class="lead">Estimated earnings of Roblox games made in the past 6 months, after Roblox takes its cut. Sales are private, so every dollar figure here is a range, not a fact.</p>
   <div class="pick">
     <input id="q" type="search" placeholder="Search games" aria-label="Search games">
     <select id="kind" aria-label="Which games"><option value="horror">Horror games</option><option value="">All games</option></select>
-    <select id="age" aria-label="When it was made"><option value="31">Made in the past month</option><option value="92">Made in the past 3 months</option><option value="183" selected>Made in the past 6 months</option><option value="365">Made in the past year</option><option value="99999">Made any time</option></select>
+    <select id="age" aria-label="When it was made"><option value="31">Made in the past month</option><option value="92">Made in the past 3 months</option><option value="183" selected>Made in the past 6 months</option></select>
     <select id="sort" aria-label="Sort by"><option value="money">Most money a day first</option><option value="total">Most money so far first</option><option value="playing">Most players first</option><option value="made">Newest first</option></select>
   </div>
   <p class="dim" id="status" role="status">Loading…</p>
@@ -59,7 +59,7 @@ details{margin-top:30px}summary{cursor:pointer;font-weight:600;font-size:19px}
   <details><summary>How the money is worked out</summary>
   <div class="dim" style="max-width:78ch"><p>Roblox publishes a list of games in order of Robux spent over the past 7 days. It also says what its creators were paid in the year to June 2026: the top 10 averaged $65.7 million, the top 100 $10.8 million and the top 1,000 $1.4 million. Matching the two gives a dollar figure for each place on the list. The real figure is likely between half and double that, because one creator can own several games.</p>
   <p>A game that isn't on the list earns less than the last game on it, or has too few daily players to qualify. Its range comes from its visits, at $3 to $15 for every 1,000, and never goes above double the last game on the list.</p>
-  <p>Money so far takes today's pace and spreads it over all the visits a game has had. It is only shown for games under a year old. A big launch or a sudden drop makes it less accurate.</p>
+  <p>Money so far takes today's pace and spreads it over all the visits a game has had. A big launch or a sudden drop makes it less accurate.</p>
   <p>All figures are the developer's share, before tax, ads and paying a team. A game counts as horror when its title says so, it is named after a monster, or Roblox rates it as having fear in it.</p></div></details>
 </div>
 <script>
@@ -67,7 +67,7 @@ const $=id=>document.getElementById(id),LOCAL=["localhost","127.0.0.1"].includes
 const num=n=>Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(n);
 // Two figures at most: the estimates aren't precise enough for more.
 const cash=n=>"$"+Intl.NumberFormat("en",{notation:"compact",maximumSignificantDigits:2}).format(n),range=m=>cash(m[0])+" to "+cash(m[1]),mid=m=>m?Math.sqrt(m[0]*m[1]):-1;
-const phone=matchMedia("(max-width:700px)"),opened=new Set();let data=null,every=false;
+const phone=matchMedia("(max-width:700px)"),opened=new Set(),HIDDEN=new Set([10787394840]);let data=null,every=false; // HIDDEN: Anomaly Elevator
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 const ago=t=>{const m=Math.round((Date.now()/1000-t)/60);return m<60?m+" min ago":m<2880?Math.round(m/60)+" hours ago":Math.round(m/1440)+" days ago"};
 const old=g=>{const d=Math.max(0,Math.round((data.fetched-g.made)/DAY));return d<1?"made today":d<60?d+(d===1?" day old":" days old"):d<730?Math.round(d/30.4)+" months old":Math.floor(d/365)+" years old"};
@@ -94,7 +94,7 @@ function draw(){
   if(!data)return;const days=+$("age").value,q=$("q").value.trim().toLowerCase();
   const base=data.games.filter(g=>data.fetched-g.made<=days*DAY),pool=base.filter(g=>!$("kind").value||g.horror);
   const by={money:g=>mid(g.money),total:g=>mid(g.total),playing:g=>g.playing,made:g=>g.made}[$("sort").value];
-  const list=pool.filter(g=>!q||(g.name+" "+g.by).toLowerCase().includes(q)).sort((a,b)=>by(b)-by(a)||b.playing-a.playing);
+  const list=pool.filter(g=>!HIDDEN.has(g.id)&&(!q||(g.name+" "+g.by).toLowerCase().includes(q))).sort((a,b)=>by(b)-by(a)||b.playing-a.playing);
   const some=every||q?list:list.slice(0,phone.matches?12:25);
   $("games").tBodies[0].replaceChildren(...some.map(row));$("all").hidden=some.length===list.length;$("all").textContent=`Show all ${list.length} games`;
   $("status").textContent=`${list.length} ${list.length===1?"game":"games"}. Updated ${ago(data.fetched)}.`+(data.fetched-data.since<2*DAY?" Daily numbers only just started, so visits a day will get more accurate over the next few days.":"");
