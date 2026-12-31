@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/trendtracker.svg" type="image/svg+xml">
+<title>Steam horror money</title>
+<style>
+:root{--bg:#e9edf0;--card:#fbfcfd;--ink:#17212b;--dim:#566572;--line:#cbd4db;--hot:#cf3f1d;--up:#13734a;--bar:#8796a3;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#121a21;--card:#1a242d;--ink:#e6edf2;--dim:#9aabb8;--line:#2f3d49;--hot:#ff7a55;--up:#57c990;--bar:#7b8d9b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+h1,h2,summary,.cash{font-family:Bahnschrift,"Segoe UI",sans-serif}
+.wrap{max-width:1240px;margin:auto;padding:22px 24px 40px}
+.top,.pick{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+h1{font-size:26px;margin:0 auto 0 0}h2{font-size:19px;margin:30px 0 4px}
+a{color:inherit}input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 11px}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.pick{margin:18px 0 6px;gap:8px}
+.dim{color:var(--dim);font-size:13px}.warn{color:var(--hot)}.lead{color:var(--dim);max-width:78ch;margin:12px 0 0}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--dim);border-bottom:2px solid var(--ink);padding:6px 14px 6px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:11px 14px 11px 0;vertical-align:top;overflow-wrap:anywhere}
+.num,.cash{font-variant-numeric:tabular-nums}.cash{font-size:20px;font-weight:600;white-space:nowrap}
+#games td:first-child{width:150px}#games td:nth-child(2){width:28%}#games td:nth-child(3){width:165px}#games td:nth-child(4){width:270px}#games td>a{font-weight:600;font-size:16px}
+.up{color:var(--up)}.down{color:var(--hot)}
+.rates{max-width:820px}.rates td{padding:7px 14px 7px 0}.share{display:flex;align-items:center;gap:8px}.share i{height:10px;border-radius:0 4px 4px 0;background:var(--hot);min-width:1px}
+details{margin-top:30px}summary{cursor:pointer;font-weight:600;font-size:19px}
+#all[hidden]{display:none}#all{margin-top:12px}
+.phone{display:none}
+@media(max-width:700px){
+.wrap{padding:12px 14px 30px}h1{font-size:21px;flex:1 0 100%}.top{gap:6px 14px}.top>a{font-size:14px;padding:4px 0}.lead{display:none}
+.pick{margin:10px 0 4px}select,input{font-size:16px;flex:1 1 40%;min-width:0}#q{flex:1 0 100%}h2{font-size:16px;margin-top:20px}
+.wide{display:none}.phone{display:inline}
+#games,#games tbody{display:block}#games thead{display:none}
+#games tr{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 10px;border-bottom:1px solid var(--line);padding:10px 0}
+#games td{display:block;border:0;padding:0;width:auto!important}#games td:nth-child(n+3){grid-column:2;margin-top:4px}
+#games tr:not(.open) td:nth-child(n+3){display:none}.cash{font-size:17px}#games td>a{font-size:15px}
+.more{padding:2px 9px;font-size:13px;min-height:32px;margin-top:6px}#games td[data-t]::before{content:attr(data-t);font-size:13px;font-weight:600;color:var(--dim);display:block}
+.rates th,.rates td{padding-right:8px;font-size:13px}.share i{display:none}
+#all{width:100%;min-height:42px}details{margin-top:18px}summary{font-size:16px}}
+.odds{display:flex;flex-wrap:wrap;gap:8px 34px;margin:8px 0 0}.odds b{display:block;font:600 24px Bahnschrift,"Segoe UI",sans-serif}
+@media(max-width:700px){.odds{display:grid;grid-template-columns:1fr 1fr;gap:10px}.odds b{font-size:20px}}
+</style>
+<div class="wrap">
+  <div class="top"><h1>Steam horror money</h1><a href="/">All trends</a><a href="/money.html">Roblox money</a><a href="/horror.html">Horror tracker</a><a href="/connections.html">Trend connections</a></div>
+  <p class="lead">Estimated sales of every horror game on Steam, after Steam takes its cut. Sales are private, so every figure here is a range worked out from reviews, not a fact.</p>
+  <div class="pick">
+    <input id="q" type="search" placeholder="Search games" aria-label="Search games">
+    <select id="price" aria-label="Price"><option value="20" selected>$20 or less</option><option value="10">$10 or less</option><option value="9999">Any price</option></select>
+    <select id="age" aria-label="When it came out"><option value="183">Out in the past 6 months</option><option value="365">Out in the past year</option><option value="730" selected>Out in the past 2 years</option><option value="99999">Out any time</option></select>
+    <select id="type" aria-label="Type of game"><option value="">Every type</option></select>
+    <select id="sort" aria-label="Sort by"><option value="money">Most money so far first</option><option value="month">Selling the most now first</option><option value="grow">Growing fastest first</option><option value="made">Newest first</option></select>
+  </div>
+  <p class="dim" id="status" role="status">Loading…</p>
+  <h2>Games</h2>
+  <table id="games"><thead><tr><th>Money so far</th><th>Game</th><th>Copies sold</th><th>Past 30 days</th><th>Reviews and price</th></tr></thead><tbody></tbody></table>
+  <button id="all" hidden></button>
+  <h2>What a new horror game usually makes</h2>
+  <p class="dim" id="oddsnote" style="max-width:78ch"></p>
+  <div class="odds" id="odds"></div>
+  <h2>Which types do best</h2>
+  <p class="dim" style="max-width:78ch">The same games, split by the tags players gave them. A game can be in several rows. Bigger budgets also tend to pick certain types, so the type isn't the only reason one does better.</p>
+  <table class="rates" id="types"><thead><tr><th>Type</th><th>Games</th><th>Made over $100K</th><th>Middle game, in total</th></tr></thead><tbody></tbody></table>
+  <h2>By price</h2>
+  <table class="rates" id="prices"><thead><tr><th>Full price</th><th>Games</th><th>Made over $100K</th><th>Middle game, in total</th></tr></thead><tbody></tbody></table>
+  <details><summary>How the money is worked out</summary>
+  <div class="dim" style="max-width:78ch"><p>Steam shows how many people reviewed a game but not how many bought it. Where real sales are known, there are usually 20 to 60 buyers for every review, so copies sold is the review count times 20 and times 60. Co-op games that go viral can be above that.</p>
+  <p>Money is copies times today's full price, times 35%. Steam keeps 30%, and the rest of the gap is our own allowance for sales, cheaper prices in other countries, refunds and tax. A game that has changed its price will be off. In-game purchases and console sales aren't included, and free games get no money figure.</p>
+  <p>Past 30 days compares new reviews with the 30 days before that. Steam's big seasonal sales push reviews up for a few weeks, so a jump then doesn't always mean a game is catching on. Only games with enough reviews are checked.</p>
+  <p>A game counts as horror when Horror is among its top 8 player tags. The list shows games with at least 100 reviews, or 2,000 if they are over 3 years old. Early access counts as the start of a game's life.</p></div></details>
+</div>
+<script>
+const $=id=>document.getElementById(id),LOCAL=["localhost","127.0.0.1"].includes(location.hostname),DAY=86400,KEEP=.35;
+const num=n=>Intl.NumberFormat("en",{notation:"compact",maximumSignificantDigits:2}).format(n);
+// Two figures at most: the estimates aren't precise enough for more.
+const cash=n=>"$"+num(n),mid=m=>m?Math.sqrt(m[0]*m[1]):-1,EACH=Math.sqrt(20*60);
+const phone=matchMedia("(max-width:700px)"),opened=new Set();let data=null,every=false;
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const ago=t=>{const m=Math.round((Date.now()/1000-t)/60);return m<60?m+" min ago":m<2880?Math.round(m/60)+" hours ago":Math.round(m/1440)+" days ago"};
+const old=g=>{const d=Math.max(0,Math.round((data.fetched-g.made)/DAY));return d<60?`out ${d} ${d===1?"day":"days"}`:d<730?`out ${Math.round(d/30.4)} months`:`out ${Math.floor(d/365)} years`};
+const change=g=>g.before>=20?g.month/g.before-1:null;
+function row(g){
+  const tr=el("tr",opened.has(g.id)?"open":""),c=Array.from({length:5},()=>el("td"));
+  if(g.money)c[0].append(el("div","cash",cash(mid(g.money))),el("div","dim num",cash(g.money[0])+" to "+cash(g.money[1])));else c[0].append(el("div","cash",g.free?"Free":"–"),el("div","dim",g.free?"No sales to count":"Not on sale now"));
+  const a=el("a","",g.name);a.href="https://store.steampowered.com/app/"+g.id;a.target="_blank";a.rel="noopener noreferrer";
+  c[1].append(a,el("div","dim",[old(g)+(g.early?", early access":""),g.by&&"by "+g.by].filter(Boolean).join(", ")));if(g.types.length)c[1].append(el("div","dim",g.types.slice(0,3).join(", ")));
+  const b=el("button","more phone",opened.has(g.id)?"Less":"More");b.type="button";b.setAttribute("aria-expanded",opened.has(g.id));b.setAttribute("aria-label","Details for "+g.name);
+  b.onclick=()=>{const on=tr.classList.toggle("open");b.textContent=on?"Less":"More";b.setAttribute("aria-expanded",on);on?opened.add(g.id):opened.delete(g.id)};c[1].append(b);
+  c[2].dataset.t="Copies sold";c[3].dataset.t="Past 30 days";c[4].dataset.t="Reviews and price";
+  if(g.free)c[2].append(el("div","dim","Free to download"));else c[2].append(el("div","num","About "+num(mid(g.copies))),el("div","dim num",num(g.copies[0])+" to "+num(g.copies[1])));
+  if(g.month==null)c[3].append(el("div","dim","Not checked"));
+  else{if(g.free)c[3].append(el("div","num",g.month.toLocaleString("en")+" new reviews"));else c[3].append(el("div","num","About "+num(g.month*EACH)+" copies"));if(g.price)c[3].append(el("div","dim num","About "+cash(g.month*EACH*g.price*KEEP)));
+    const d=change(g);if(d!=null)c[3].append(el("div",d>.15?"up":d<-.15?"down":"dim",Math.abs(d)<=.15?"Steady":d>=1?`Up ${(d+1).toFixed(1)}x on the month before`:`${d>0?"Up":"Down"} ${Math.abs(Math.round(d*100))}% on the month before`))}
+  c[4].append(el("div","num",g.reviews.toLocaleString("en")+" reviews"));if(g.liked!=null)c[4].append(el("div","dim",g.liked+"% positive"));c[4].append(el("div","dim num",g.free?"Free":g.price?"$"+g.price.toFixed(2):"No price listed"));
+  tr.append(...c);return tr}
+function draw(){
+  if(!data)return;const days=+$("age").value,q=$("q").value.trim().toLowerCase(),most=+$("price").value,type=$("type").value;
+  const by={money:g=>mid(g.money),month:g=>g.month==null?-1:g.month*(g.price||0),grow:g=>change(g)??-2,made:g=>g.made}[$("sort").value];
+  const list=data.games.filter(g=>data.fetched-g.made<=days*DAY&&g.price<=most&&(!type||g.types.includes(type))&&(!q||(g.name+" "+g.by).toLowerCase().includes(q))).sort((a,b)=>by(b)-by(a)||b.reviews-a.reviews);
+  const some=every||q?list.slice(0,300):list.slice(0,phone.matches?12:25);
+  $("games").tBodies[0].replaceChildren(...some.map(row));$("all").hidden=every||some.length===list.length||!!q;$("all").textContent=list.length>300?"Show the first 300 games":`Show all ${list.length} games`;
+  $("status").textContent=`${list.length.toLocaleString("en")} ${list.length===1?"game":"games"} with enough reviews to judge. Updated ${ago(data.fetched)}.`;
+  if(!list.length){const tr=el("tr"),td=el("td","dim","No games match that.");td.colSpan=5;td.style.gridColumn="1/3";tr.append(td);$("games").tBodies[0].append(tr)}}
+function rates(id,xs){const most=Math.max(...xs.map(x=>x.k100/x.games));$(id).tBodies[0].replaceChildren(...xs.map(x=>{const share=x.k100/x.games,tr=el("tr"),w=el("div","share num"),i=el("i"),c=[el("td","",x.name),el("td","num",x.games.toLocaleString("en")),el("td"),el("td","num",cash(x.mid))];i.style.width=Math.round(share/most*110)+"px";w.append(i,`${x.k100} (${Math.round(share*100)}%)`);c[2].append(w);tr.append(...c);return tr}))}
+function once(){
+  const o=data.odds,pct=n=>{const p=n/o.games*100;return (p<10?p.toFixed(1):Math.round(p))+"%"};
+  $("oddsnote").textContent=`Based on ${o.games.toLocaleString("en")} paid horror games that came out in the past 2 years and have been out at least 3 months. Uses the middle of each estimate.`;
+  $("odds").replaceChildren(...[[cash(o.mid),"the middle game, in total"],[pct(o.k10),"made over $10K"],[pct(o.k100),"made over $100K"],[pct(o.m1),"made over $1M"]].map(([n,t])=>{const d=el("div","dim");d.append(el("b","num",n),t);d.firstChild.style.color="var(--ink)";return d}));
+  rates("types",data.types.filter(t=>t.games>=30).sort((a,b)=>b.k100/b.games-a.k100/a.games));rates("prices",data.prices);
+  $("type").append(...data.types.map(t=>t.name).sort().map(n=>new Option(n,n)))}
+$("q").oninput=draw;for(const k of ["price","age","type","sort"])$(k).onchange=()=>{every=false;draw()};$("all").onclick=()=>{every=true;draw()};phone.onchange=draw;
+fetch((LOCAL?"/steam-money.json":"https://raw.githubusercontent.com/Purabhh/trend-tracker/steam/steam-money.json")+"?t="+Math.floor(Date.now()/3e5)).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{data=d;once();draw()}).catch(()=>$("status").textContent="Couldn't load the numbers. Reload the page to try again.");
+</script>
+</html>

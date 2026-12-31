@@ -45,7 +45,7 @@ tr:not(.open) td:nth-child(n+3):not([colspan]),tr:not(.open) .extra,td>strong{di
 .extra{padding-bottom:8px}#all{width:100%;margin-top:10px}}
 </style>
 <div class="wrap">
-  <div class="top"><h1>Horror tracker</h1><a href="/">All trends</a><a href="/money.html">Roblox money</a><a href="/connections.html">Trend connections</a><button id="refresh">Refresh</button></div>
+  <div class="top"><h1>Horror tracker</h1><a href="/">All trends</a><a href="/money.html">Roblox money</a><a href="/steam.html">Steam money</a><a href="/connections.html">Trend connections</a><button id="refresh">Refresh</button></div>
   <p class="lead">Monsters blowing up on TikTok, checked against the Roblox games that already exist. The best ideas are popular on TikTok with few people playing a Roblox version.</p>
   <form id="add"><input id="name" maxlength="160" placeholder="Name, other names" aria-label="Monster name, with any other names after commas"><button>Track it</button>
     <select id="sort" aria-label="Sort by"><option value="gap">Biggest gap first</option><option value="recent">Hottest on TikTok now first</option><option value="views">Most TikTok views first</option><option value="players">Most Roblox players first</option></select>
@@ -141,7 +141,11 @@ function rowOf(k){
   if(T.best)list(W,[...new Map([vs[0],T.best].map(v=>[v.url,v])).values()].map((v,i)=>[(v===T.best?"Biggest: ":"Latest: ")+num(v.plays)+" views",v.url,", "+dayName(v.date)]));
   if(d.youtube){cells[3].append(el("div","num",num(d.youtube.views)+" views"),el("div","dim",d.youtube.count+(d.youtube.count===1?" video":" videos")+" found"));list(cells[3],d.youtube.videos.slice(0,2).map(v=>[v.title,v.url,` (${num(v.views)})`]))}else cells[3].textContent="Not loaded";
   if(d.roblox){const [t,c]=room(m.players);cells[4].append(el("div","num",num(m.players)+" playing"),el("div","tag "+c,t));list(cells[4],d.roblox.games.slice(0,3).map(g=>[g.name,g.url,` (${num(g.players)})`]))}else cells[4].textContent="Not loaded";
-  if(d.steam){cells[5].append(el("div","num",d.steam.games.length+(d.steam.games.length===1?" listing":" listings")));list(cells[5],d.steam.games.slice(0,2).map(g=>[g.name,g.url]))}else cells[5].textContent="Not loaded";
+  const hit=sold&&sold.monsters[d.name];
+  if(hit){cells[5].append(el("div","num",hit.count+(hit.count===1?" horror game":" horror games")));
+    list(cells[5],hit.games.slice(0,2).map(g=>[g.name,"https://store.steampowered.com/app/"+g.id,(g.titled?"":", mentions it")+(g.free?", free":g.reviews<10?", hardly sold":`, about ${cash(Math.sqrt(g.copies[0]*g.copies[1])).slice(1)} copies`+(g.money?` and ${cash(Math.sqrt(g.money[0]*g.money[1]))}`:""))]))}
+  else if(sold&&sold.checked.includes(d.name))cells[5].append(el("div","","No horror games out yet"));
+  else if(d.steam){cells[5].append(el("div","num",d.steam.games.length+(d.steam.games.length===1?" listing":" listings")));list(cells[5],d.steam.games.slice(0,2).map(g=>[g.name,g.url]))}else cells[5].textContent="Not loaded";
   tr.append(cells[0],cells[1],W,...cells.slice(2,6));return tr}
 function chart(list){
   const small=phone.matches,W=small?360:1160,H=small?330:400,L=small?40:64,R=small?12:24,T=20,B=48,ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg");s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.setAttribute("role","img");s.setAttribute("aria-label","TikTok hashtag views across, Roblox players up. The table below has the same numbers.");
@@ -180,6 +184,9 @@ async function check(k,force,id){
     else{Object.assign(r,{d:j.data,note:j.note,error:null});remember(j.data,j.fetched);r.m=measure(r)}}
   catch(e){if(!r.d)r.error="Didn't load. Press Refresh to try again."}
   if(id===run)draw()}
+// Steam horror games each monster is in, with estimated copies and money.
+let sold=null;const cash=n=>"$"+Intl.NumberFormat("en",{notation:"compact",maximumSignificantDigits:2}).format(n);
+fetch((LOCAL?"/steam-monsters.json":"https://raw.githubusercontent.com/Purabhh/trend-tracker/steam/steam-monsters.json")+"?t="+Math.floor(Date.now()/3e5)).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{sold=j;if(rows.size)draw()}).catch(()=>{});
 const ago=t=>{const m=Math.round((Date.now()/1000-t)/60);return m<60?m+" min ago":m<2880?Math.round(m/60)+" hours ago":Math.round(m/1440)+" days ago"};
 // The scanner's latest results, if it has run in the last day. Only names added on this device need checking here.
 async function fromScan(id){

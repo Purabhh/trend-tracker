@@ -1,0 +1,24 @@
+name: Steam money
+on:
+  schedule:
+    - cron: "41 9 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [steam.py, .github/workflows/steam.yml]
+permissions:
+  contents: write
+concurrency: steam
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          git config user.name Purabhh
+          git config user.email 156032267+Purabhh@users.noreply.github.com
+          python steam.py --publish --ci

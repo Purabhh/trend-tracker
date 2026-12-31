@@ -217,18 +217,18 @@ def published():
     return json.loads(git("show", "FETCH_HEAD:history.json"))
 
 
-def publish(out, kept):
+def publish(branch, files):
     url, name, email = (git(*a).strip() for a in (("remote", "get-url", "origin"), ("config", "user.name"), ("config", "user.email")))
     keys = [git("config", "--get-regexp", r"^http\..*extraheader$").strip()] if "--ci" in sys.argv else []
     with tempfile.TemporaryDirectory() as box:
-        git("init", "-q", "-b", "money", cwd=box)
-        for file, data in ("money.json", out), ("history.json", kept), ("vercel.json", {"git": {"deploymentEnabled": False}}):
+        git("init", "-q", "-b", branch, cwd=box)
+        for file, data in {**files, "vercel.json": {"git": {"deploymentEnabled": False}}}.items():
             Path(box, file).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), "utf-8")
         git("add", ".", cwd=box)
         git("-c", f"user.name={name}", "-c", f"user.email={email}", "commit", "-qm", "Latest numbers", cwd=box)
         for k in keys:  # the key GitHub gives its own scheduled runs
             git("config", *k.split(" ", 1), cwd=box)
-        git("push", "-qf", url, "money:money", cwd=box)  # one commit only: the history is inside the file
+        git("push", "-qf", url, f"{branch}:{branch}", cwd=box)  # one commit only: any history is inside the files
     log("published")
 
 
@@ -243,4 +243,4 @@ if __name__ == "__main__":
     OUT.write_text(json.dumps(out, ensure_ascii=False), "utf-8")
     PAST.write_text(json.dumps(kept, ensure_ascii=False), "utf-8")
     if send:
-        publish(out, kept)
+        publish("money", {"money.json": out, "history.json": kept})

@@ -12,6 +12,7 @@ trendtracker.png
 trendtracker.ico
 scan.py
 money.py
+steam.py
 .github
 mac-setup.sh
 .gitattributes
